@@ -17,7 +17,7 @@
     <!-- 내비게이션 링크 -->
     <nav class="nav-links">
       <a href="#" class="nav-item">분실물</a>
-      <a href="#" class="nav-item">습득물</a>
+      <a @click="$router.push('/found-items')">습득물</a>
       <a href="#" class="nav-item">FAQ</a>
       <a href="#" class="nav-item">1:1 문의</a>
     </nav>
@@ -101,9 +101,6 @@ export default {
   text-decoration: none; /* 밑줄 제거 */
 }
 
-.nav-item:hover {
-  text-decoration: underline; /* 마우스 오버 시 밑줄 표시 */
-}
 
 /* 구분선 스타일 */
 .divider {
