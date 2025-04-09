@@ -47,44 +47,49 @@
 </template>
 
 
+
 <script>
 export default {
-  data() {
-    return {
-      item: null, // 초기값은 null로 설정
-    };
-  },
-  created() {
-    // 라우트 파라미터에서 ID를 가져옵니다
-    const id = this.$route.params.id;
-    this.fetchItemDetails(id); // 서버에서 데이터를 가져오는 메서드 호출
-  },
-  methods: {
-    async fetchItemDetails(id) {
-      try {
-        const response = await fetch(`https://your-server.com/api/found-items/${id}`); // 실제 API URL로 변경
-        if (!response.ok) {
-          throw new Error('데이터를 불러오는 데 실패했습니다.');
-        }
-        const data = await response.json();
-        this.item = data; // 서버에서 받은 데이터를 item에 저장
-      } catch (error) {
-        console.error('Error fetching item details:', error);
-        alert('데이터를 불러오는 중 문제가 발생했습니다.');
-      }
+    data() {
+        return {
+            item: {
+                id: 1,
+                name: '검정색 카드지갑',
+                date: '2025-04-07T15:00:00',
+                location: '군자관',
+                description: '비싸게 생긴거 같다. 근데 안비싼거같다. 하지만 비싼거같다 근데 사실 잘 모르겠다 생채기도 있는거같다',
+                image: '/path/to/image.jpg'
+            }
+        };
     },
-    formatDate(dateStr) {
-      const date = new Date(dateStr);
-      return `${date.getFullYear().toString().substring(2)}.${(date.getMonth() + 1).toString().padStart(2, '0')}.${date.getDate().toString().padStart(2, '0')}`;
+    created() {
+        // 실제로는 라우트 파라미터를 통해 아이템 ID를 가져와서 서버에서 데이터를 불러옵니다
+        // const id = this.$route.params.id;
+        // this.fetchItemDetails(id);
     },
-    formatDetailDate(dateStr) {
-      const date = new Date(dateStr);
-      return `${date.getFullYear().toString().substring(2)}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${date.getHours()}:00 경`;
-    },
-  },
-};
-
+    methods: {
+        formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return `${date.getFullYear().toString().substring(2)}.${(date.getMonth() + 1).toString().padStart(2, '0')}.${date.getDate().toString().padStart(2, '0')}`;
+        },
+        formatDetailDate(dateStr) {
+            const date = new Date(dateStr);
+            return `${date.getFullYear().toString().substring(2)}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${date.getHours()}:00 경`;
+        },
+        //fetchItemDetails(id) {
+        // 서버에서 상세 정보를 가져오는 API 호출
+        // axios.get(`/api/found-items/${id}`)
+        //   .then(response => {
+        //     this.item = response.data;
+        //   })
+        //   .catch(error => {
+        //     console.error('Error fetching item details:', error);
+        //   });
+    }
+}
+//};
 </script>
+
 
 <style scoped>
 .found-item-detail {
