@@ -16,8 +16,8 @@
     <hr class="divider" />
     <!-- 내비게이션 링크 -->
     <nav class="nav-links">
-      <a href="#" class="nav-item">분실물</a>
-      <a @click="$router.push('/found-items')">습득물</a>
+      <a @click="$router.push('/lost-items')" class="nav-item">분실물</a>
+      <a @click="$router.push('/found-items')" class="nav-item">습득물</a>
       <a href="#" class="nav-item">FAQ</a>
       <a href="#" class="nav-item">1:1 문의</a>
     </nav>
@@ -99,8 +99,15 @@ export default {
   color: black; /* 검은색 텍스트 */
   font-weight: bold; /* 볼드체 */
   text-decoration: none; /* 밑줄 제거 */
+  cursor: pointer;
 }
 
+.nav-item:hover {.nav-links {
+  display: flex; /* 가로로 정렬 */
+  justify-content: space-around; /* 항목 간 간격 균등 */
+}
+  text-decoration: underline;
+}
 
 /* 구분선 스타일 */
 .divider {
