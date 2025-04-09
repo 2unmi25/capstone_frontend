@@ -1,20 +1,19 @@
 <template>
   <header class="Tempheader">
     <div class="header-content">
-      <!-- 왼쪽: 로고와 검색창 -->
       <div class="left-section">
         <img src="@/assets/logo.png" alt="Logo" class="logo" @click="$router.push('/')" />
         <input type="text" placeholder="검색어를 입력하세요" class="search-bar" />
       </div>
-
-      <!-- 오른쪽: 로그인 및 회원가입 버튼 -->
       <div class="right-section">
-        <button @click="$router.push('/login')" class="login-btn">로그인</button>
-        <button @click="$router.push('/signup')" class="signup-btn">회원가입</button>
+        <!-- 로그인 상태에 따라 버튼 변경 -->
+        <button v-if="isLoggedIn" @click="logout" class="login-btn">로그아웃</button>
+        <button v-else @click="$router.push('/login')" class="login-btn">로그인</button>
+        <button v-if="isLoggedIn" @click="$router.push('/mypage')" class="signup-btn">마이페이지</button>
+        <button v-else @click="$router.push('/signup')" class="signup-btn">회원가입</button>
       </div>
     </div>
     <hr class="divider" />
-    <!-- 내비게이션 링크 -->
     <nav class="nav-links">
       <a @click="$router.push('/lost-items')" class="nav-item">분실물</a>
       <a @click="$router.push('/found-items')" class="nav-item">습득물</a>
@@ -27,8 +26,48 @@
 
 
 <script>
+import axios from 'axios';
+
 export default {
   name: 'TempHeader',
+  data() {
+    return {
+      isLoggedIn: false, // 로그인 여부를 저장
+    };
+  },
+  async mounted() {
+    try {
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        this.isLoggedIn = false;
+        return;
+      }
+
+      // 서버로 토큰 검증 요청
+      const response = await axios.post('https://your-server.com/api/verify-token', { token });
+      this.isLoggedIn = response.data.valid; // 서버 응답에 따라 로그인 여부 설정
+    } catch (error) {
+      console.error('토큰 검증 실패:', error);
+      this.isLoggedIn = false;
+    }
+  },
+  methods: {
+    async logout() {
+      try {
+        const token = localStorage.getItem('authToken');
+        
+        // 서버에 로그아웃 요청 (선택 사항)
+        await axios.post('https://your-server.com/api/logout', { token });
+
+        localStorage.removeItem('authToken'); // 토큰 삭제
+        this.isLoggedIn = false; // 로그인 상태 초기화
+        alert('로그아웃되었습니다.');
+        this.$router.push('/'); // 홈으로 이동
+      } catch (error) {
+        console.error('로그아웃 실패:', error);
+      }
+    },
+  },
 };
 </script>
 
