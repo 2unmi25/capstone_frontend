@@ -290,63 +290,74 @@
 
 <script>
 export default {
-    data() {
-        return {
-            viewMode: 'list', // 'list' 또는 'grid'
-            currentPage: 1,
-            itemsPerPage: 10,
-            startDate: '2025-04-02',
-            endDate: '2025-04-07',
-            selectedLocation: '',
-            selectedCategory: '',
-            searchKeyword: '',
-            items: [
-                { id: 1, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 2, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 3, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 4, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 5, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 6, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 7, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                { id: 8, name: '검정색 카드지갑', date: '2025년 3월 30일', image: '/images/card-wallet.jpg' },
-                // 추가 데이터...
-            ]
-        };
+  data() {
+    return {
+      viewMode: 'list', // 'list' 또는 'grid'
+      currentPage: 1,
+      itemsPerPage: 10,
+      startDate: '',
+      endDate: '',
+      selectedLocation: '',
+      selectedCategory: '',
+      searchKeyword: '',
+      items: [], // 초기에는 빈 배열
+    };
+  },
+  computed: {
+    filteredItems() {
+      return this.items.filter(item => {
+        const matchesLocation = !this.selectedLocation || item.location === this.selectedLocation;
+        const matchesCategory = !this.selectedCategory || item.category === this.selectedCategory;
+        const matchesKeyword = !this.searchKeyword ||
+          item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
+        return matchesLocation && matchesCategory && matchesKeyword;
+      });
     },
-    computed: {
-        filteredItems() {
-            return this.items.filter(item => {
-                const matchesLocation = !this.selectedLocation || item.location === this.selectedLocation;
-                const matchesCategory = !this.selectedCategory || item.category === this.selectedCategory;
-                const matchesKeyword = !this.searchKeyword ||
-                    item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
-                return matchesLocation && matchesCategory && matchesKeyword;
-            });
-        },
-        displayItems() {
-            const start = (this.currentPage - 1) * this.itemsPerPage;
-            const end = start + this.itemsPerPage;
-            return this.filteredItems.slice(start, end);
-        },
-        totalPages() {
-            return Math.ceil(this.filteredItems.length / this.itemsPerPage);
-        }
+    displayItems() {
+      const start = (this.currentPage - 1) * this.itemsPerPage;
+      const end = start + this.itemsPerPage;
+      return this.filteredItems.slice(start, end);
     },
-    methods: {
-        goToDetail(id) {
-            this.$router.push(`/found-items/${id}`);
-        },
-        searchItems() {
-            console.log('검색 실행:', {
-                기간: `${this.startDate} ~ ${this.endDate}`,
-                분류명: this.searchKeyword,
-                위치: this.selectedLocation,
-                카테고리: this.selectedCategory
-            });
-            // 여기에 실제 검색 로직 구현
-        }
+    totalPages() {
+      return Math.ceil(this.filteredItems.length / this.itemsPerPage);
     }
+  },
+  methods: {
+    async fetchItems() {
+      try {
+        const response = await fetch('https://your-server.com/api/found-items'); // API URL을 실제 URL로 변경
+        if (!response.ok) {
+          throw new Error('데이터를 가져오는 데 실패했습니다.');
+        }
+        const data = await response.json();
+        this.items = data; // API에서 받은 데이터를 items에 저장
+      } catch (error) {
+        console.error(error.message);
+        alert('데이터를 불러오는 중 문제가 발생했습니다.');
+      }
+    },
+    goToDetail(id) {
+      this.$router.push(`/found-items/${id}`);
+    },
+   async searchItems() {
+  try {
+    const response = await fetch(`https://your-server.com/api/found-items?startDate=${this.startDate}&endDate=${this.endDate}&location=${this.selectedLocation}&category=${this.selectedCategory}&keyword=${this.searchKeyword}`);
+    if (!response.ok) {
+      throw new Error('검색 결과를 가져오는 데 실패했습니다.');
+    }
+    const data = await response.json();
+    this.items = data; // 검색 결과를 items에 저장
+  } catch (error) {
+    console.error(error.message);
+    alert('검색 중 문제가 발생했습니다.');
+  }
+}
+  },
+  mounted() {
+    this.fetchItems(); // 컴포넌트가 로드될 때 데이터 가져오기
+  }
 };
+
 </script>
 
 <style scoped>
