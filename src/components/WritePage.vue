@@ -130,32 +130,40 @@ export default {
       }
     },
 
-    async submitPost() {
-      if (!this.selectedItem || !this.postTitle || !this.postContent.trim()) {
-        alert("모든 필드를 입력해주세요.");
-        return;
-      }
+async submitPost() {
+  // 입력값 검증
+  if (!this.selectedItem || !this.postTitle.trim() || !this.postContent.trim()) {
+    alert('모든 필드를 입력해주세요.');
+    return;
+  }
 
-      try {
-        const response = await fetch("https://your-server.com/api/posts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: this.postTitle,
-            content: this.postContent,
-            lostItemId: this.selectedItem.id,
-          }),
-        });
+  // 서버로 보낼 데이터
+  const postData = {
+    title: this.postTitle,
+    content: this.postContent,
+    lostItemId: this.selectedItem.id, // 선택된 분실물의 ID
+  };
 
-        if (!response.ok) throw new Error("게시글 작성에 실패했습니다.");
+  try {
+    // POST 요청 보내기
+    const response = await fetch('https://your-server.com/api/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(postData),
+    });
 
-        alert("게시글이 성공적으로 작성되었습니다!");
-        this.$router.push("/lost-items"); // 리스트 페이지로 이동
-      } catch (error) {
-        console.error(error.message);
-        alert("게시글 작성 중 문제가 발생했습니다.");
-      }
-    },
+    if (!response.ok) throw new Error('게시글 작성에 실패했습니다.');
+
+    // 성공 메시지 표시 및 이동
+    alert('게시글이 성공적으로 작성되었습니다!');
+    this.$router.push('/lost-items'); // 분실물 리스트 페이지로 이동
+  } catch (error) {
+    console.error(error.message);
+    alert('게시글 작성 중 문제가 발생했습니다.');
+  }
+},
+
+
 
     cancelPost() {
       this.$router.push("/lost-items"); // 취소 시 리스트 페이지로 이동
