@@ -59,14 +59,14 @@ export default {
     }
 
     try {
-      const response = await fetch('https://your-server.com/api/register', {
+      const response = await fetch('http://localhost:8081/api/v1/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: this.email,
           password: this.password,
           name: this.name,
-          phoneNumber: this.phoneNumber,
+          phone: this.phoneNumber,
         }),
       });
 
