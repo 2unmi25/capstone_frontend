@@ -48,7 +48,7 @@ export default {
       password: '',
       confirmPassword: '',
       name: '',
-      phoneNumber: '',
+      phone: '',
     };
   },
  methods: {
@@ -66,7 +66,7 @@ export default {
           email: this.email,
           password: this.password,
           name: this.name,
-          phone: this.phoneNumber,
+          phone: this.phone,
         }),
       });
 
