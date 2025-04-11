@@ -29,7 +29,7 @@
         />
         <input 
           type="tel" 
-          v-model="phoneNumber" 
+          v-model="phone" 
           placeholder="전화번호" 
           class="input-field"
         />
