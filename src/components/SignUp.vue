@@ -29,7 +29,7 @@
         />
         <input 
           type="tel" 
-          v-model="phoneNumber" 
+          v-model="phone" 
           placeholder="전화번호" 
           class="input-field"
         />
@@ -59,7 +59,7 @@ export default {
     }
 
     try {
-      const response = await fetch('https://your-server.com/api/register', {
+      const response = await fetch('/api/v1/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
