@@ -177,57 +177,7 @@ export default {
       selectedLocation: "",
       selectedCategory: "",
       searchKeyword: "",
-      items: [
-        {
-          id: 1,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 2,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 3,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 4,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 5,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 6,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 7,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        {
-          id: 8,
-          name: "검정색 카드지갑",
-          date: "2025년 3월 30일",
-          image: "/images/card-wallet.jpg",
-        },
-        // 추가 데이터...
-      ],
+      items: [], // 서버에서 가져올 데이터로 초기화
     };
   },
   computed: {
@@ -253,21 +203,46 @@ export default {
     },
   },
   methods: {
+    async fetchItems() {
+      try {
+        const response = await fetch("https://your-server.com/api/posts"); // 실제 API URL로 변경
+        if (!response.ok) throw new Error("데이터를 가져오는 데 실패했습니다.");
+        this.items = await response.json();
+      } catch (error) {
+        console.error(error.message);
+        alert("데이터를 불러오는 중 문제가 발생했습니다.");
+      }
+    },
     goToDetail(id) {
-      this.$router.push(`/found-items/${id}`);
+      this.$router.push(`/found-items/${id}`); // 상세 페이지로 이동
     },
-    searchItems() {
-      console.log("검색 실행:", {
-        기간: `${this.startDate} ~ ${this.endDate}`,
-        분류명: this.searchKeyword,
-        위치: this.selectedLocation,
-        카테고리: this.selectedCategory,
-      });
-      // 여기에 실제 검색 로직 구현
+    async searchItems() {
+      const queryParams = new URLSearchParams({
+        startDate: this.startDate,
+        endDate: this.endDate,
+        location: this.selectedLocation,
+        category: this.selectedCategory,
+        keyword: this.searchKeyword,
+      }).toString();
+
+      try {
+        const response = await fetch(
+          `https://your-server.com/api/posts?${queryParams}`
+        ); // 검색 API 호출
+        if (!response.ok) throw new Error("검색 결과를 가져오는 데 실패했습니다.");
+        this.items = await response.json();
+      } catch (error) {
+        console.error(error.message);
+        alert("검색 중 문제가 발생했습니다.");
+      }
     },
+  },
+  mounted() {
+    this.fetchItems(); // 컴포넌트가 마운트될 때 데이터 로드
   },
 };
 </script>
+
 
 <style scoped>
 .found-items-container {
