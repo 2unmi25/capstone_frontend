@@ -7,6 +7,7 @@ import FoundItemDetail from '../components/FoundItemDetail.vue';
 import LostItemsList from '../components/LostItemsList.vue';
 import LostItemDetail from '../components/LostItemDetail.vue';
 import WritePage from '@/components/WritePage.vue';
+import FrequentlyAsked from '../components/FrequentlyAsked.vue';
 
 const routes = [
   { path: '/', name: 'home', component: MainHome },
@@ -17,7 +18,7 @@ const routes = [
   { path: '/lost-items', component: LostItemsList },
   { path: '/lost-items/:id', component: LostItemDetail },
   { path: '/write', component: WritePage },
-  
+  { path: '/faq', component: FrequentlyAsked },
 ];
 
 const router = createRouter({
