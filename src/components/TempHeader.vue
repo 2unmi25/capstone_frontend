@@ -24,43 +24,29 @@
   </header>
 </template>
 
-
 <script>
-import axios from 'axios';
+import { mapState, mapMutations } from 'vuex';
 
 export default {
   name: 'TempHeader',
-  data() {
-    return {
-      isLoggedIn: false, // 로그인 여부를 저장
-    };
-  },
-  async mounted() {
-    try {
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        this.isLoggedIn = false;
-        return;
-      }
-
-      // 서버로 토큰 검증 요청
-      const response = await axios.post('https://your-server.com/api/verify-token', { token });
-      this.isLoggedIn = response.data.valid; // 서버 응답에 따라 로그인 여부 설정
-    } catch (error) {
-      console.error('토큰 검증 실패:', error);
-      this.isLoggedIn = false;
-    }
+  computed: {
+    ...mapState(['isLoggedIn', 'user']), // Vuex 상태 가져오기
   },
   methods: {
+    ...mapMutations(['logout']), // Vuex의 logout mutation 사용
     async logout() {
       try {
         const token = localStorage.getItem('authToken');
         
         // 서버에 로그아웃 요청 (선택 사항)
-        await axios.post('https://your-server.com/api/logout', { token });
+        await fetch('https://your-server.com/api/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
 
         localStorage.removeItem('authToken'); // 토큰 삭제
-        this.isLoggedIn = false; // 로그인 상태 초기화
+        this.logout(); // Vuex 상태 초기화
         alert('로그아웃되었습니다.');
         this.$router.push('/'); // 홈으로 이동
       } catch (error) {
