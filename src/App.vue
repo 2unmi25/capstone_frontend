@@ -16,8 +16,8 @@
 </template>
 
 <script>
-import TempHeader from './components/TempHeader.vue';
-import TempFooter from './components/TempFooter.vue';
+import TempHeader from './components/frame/TempHeader.vue';
+import TempFooter from './components/frame/TempFooter.vue';
 
 export default {
   name: 'App',

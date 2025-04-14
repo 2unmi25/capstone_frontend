@@ -1,14 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import MainHome from '../components/MainHome.vue';
-import LoginView from '../components/LoginView.vue';
-import SignUp from '../components/SignUp.vue';
-import FoundItemsList from '../components/FoundItemsList.vue';
-import FoundItemDetail from '../components/FoundItemDetail.vue';
-import LostItemsList from '../components/LostItemsList.vue';
-import LostItemDetail from '../components/LostItemDetail.vue';
-import WritePage from '@/components/WritePage.vue';
-import FrequentlyAsked from '../components/FrequentlyAsked.vue';
-import MyPage from '../components/MyPage.vue'; 
+import MainHome from '../components/frame/MainHome.vue';
+import LoginView from '../components/user/LoginView.vue';
+import SignUp from '../components/user/SignUp.vue';
+import FoundItemsList from '../components/founditem/FoundItemsList.vue';
+import FoundItemDetail from '../components/founditem/FoundItemDetail';
+import LostItemsList from '../components/lostitem/LostItemsList.vue';
+import LostItemDetail from '../components/lostitem/LostItemDetail.vue';
+import WritePage from '@/components/lostitem/WritePage.vue';
+import FrequentlyAsked from '../components/FAQ/FrequentlyAsked.vue';
+import MyPage from '../components/user/MyPage.vue'; 
 
 const routes = [
   { path: '/', name: 'home', component: MainHome },
