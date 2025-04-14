@@ -109,7 +109,7 @@ export default {
 }
 
 .signup-btn {
-  background-color: #b22222; /* 회원가입 버튼 색상 */
+  background-color: #a1203c; /* 회원가입 버튼 색상 */
   cursor: pointer;
   color: white;
 }
