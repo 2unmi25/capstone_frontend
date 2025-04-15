@@ -50,7 +50,7 @@
 // 로그아웃
 export const logout = async () => {
   try {
-    const response = await fetch('https://your-server.com/api/logout', {
+    const response = await fetch('http://localhost:8081/api/v1/users/logout', {
       method: 'POST',
       credentials: 'include', // ★ 추가
     });
