@@ -1,17 +1,66 @@
-// 헤더
-export const logout = async (token) => {
-    try {
-      const response = await fetch('https://your-server.com/api/logout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      });
-      return response.ok;
-    } catch (error) {
-      console.error('로그아웃 실패:', error);
-      throw error;
+   // 회원가입
+
+   export const registerUser = async (userData) => {
+    const response = await fetch('http://localhost:8081/api/v1/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userData),
+    });
+  
+    if (!response.ok) {
+      throw new Error('회원가입에 실패했습니다.');
     }
+    return await response.json();
   };
+
+
+  // 마이페이지 개인정보수정
+
+  export const updateUserInfo = async (userData) => {
+    const response = await fetch('http://localhost:8081/api/v1/users/me', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userData),
+      credentials: 'include', // ★ 추가
+    });
+  
+    if (!response.ok) {
+      throw new Error('회원정보 수정에 실패했습니다.');
+    }
+    return await response.json();
+  };
+  
+
+ // 로그인
+
+ export const loginUser = async (loginData) => {
+  const response = await fetch('http://localhost:8081/api/v1/users/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(loginData),
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error('아이디 또는 비밀번호가 잘못되었습니다.');
+  }
+  return await response.json();
+};
+
+// 로그아웃
+export const logout = async () => {
+  try {
+    const response = await fetch('https://your-server.com/api/logout', {
+      method: 'POST',
+      credentials: 'include', // ★ 추가
+    });
+    return response.ok;
+  } catch (error) {
+    console.error('로그아웃 실패:', error);
+    throw error;
+  }
+};
+
   
   // 습득물
   export const fetchFoundItemDetails = async (id) => {
@@ -56,54 +105,6 @@ export const logout = async (token) => {
     }
   };
 
-  // 회원가입
-
-  export const registerUser = async (userData) => {
-    const response = await fetch('http://localhost:8081/api/v1/users', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData),
-    });
-  
-    if (!response.ok) {
-      throw new Error('회원가입에 실패했습니다.');
-    }
-    return await response.json();
-  };
-
-  // 로그인
-
-  export const loginUser = async (loginData) => {
-    const response = await fetch('http://localhost:8081/api/v1/users/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(loginData),
-    });
-  
-    if (!response.ok) {
-      throw new Error('아이디 또는 비밀번호가 잘못되었습니다.');
-    }
-    return await response.json();
-  };
-
-  // 마이페이지 개인정보수정
-
-  export const updateUserInfo = async (userData) => {
-    const token = localStorage.getItem('authToken');
-    const response = await fetch('http://localhost:8081/api/v1/users/me', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify(userData),
-    });
-  
-    if (!response.ok) {
-      throw new Error('회원정보 수정에 실패했습니다.');
-    }
-    return await response.json();
-  };
 
   // 분실물 전체 목록 조회
 export const fetchLostItems = async () => {
@@ -132,10 +133,12 @@ export const addLostItem = async (newLostItem) => {
   const response = await fetch("https://your-server.com/api/lost-items", {
     method: "POST",
     body: formData,
+    credentials: 'include', // ★ 추가 (인증이 필요한 경우)
   });
   if (!response.ok) throw new Error("분실물 추가에 실패했습니다.");
   return await response.json();
 };
+
 
 // 게시글 작성
 export const createLostPost = async (postData) => {
@@ -143,6 +146,7 @@ export const createLostPost = async (postData) => {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(postData),
+    credentials: 'include', // ★ 추가 (인증이 필요한 경우)
   });
   if (!response.ok) throw new Error("게시글 작성에 실패했습니다.");
   return await response.json();
