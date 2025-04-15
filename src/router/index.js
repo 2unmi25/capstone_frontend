@@ -10,6 +10,23 @@ import WritePage from '@/views/lostitem/WritePage.vue';
 import FrequentlyAsked from '../views/FAQ/FrequentlyAsked.vue';
 import MyPage from '../views/user/MyPage.vue'; 
 
+const requireAuth = async (to, from, next) => {
+  try {
+    // 인증 확인용 API 호출 (예: /api/v1/users/me)
+    const response = await fetch('http://localhost:8081/api/v1/users/me', {
+      credentials: 'include'
+    });
+    if (response.ok) {
+      next();
+    } else {
+      throw new Error();
+    }
+  } catch {
+    alert('로그인이 필요합니다.');
+    next('/login');
+  }
+};
+
 const routes = [
   { path: '/', name: 'home', component: MainHome },
   { path: '/login', name: 'login', component: LoginView },
@@ -20,7 +37,7 @@ const routes = [
   { path: '/lost-items/:id', component: LostItemDetail },
   { path: '/write', component: WritePage },
   { path: '/faq', component: FrequentlyAsked },
-  { path: '/mypage', component: MyPage },
+  { path: '/mypage', component: MyPage, beforeEnter: requireAuth, },
 ];
 
 const router = createRouter({
