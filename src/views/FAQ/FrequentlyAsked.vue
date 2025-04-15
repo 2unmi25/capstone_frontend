@@ -20,25 +20,31 @@
 </template>
 
 <script>
+import { fetchFaqs } from '@/api/apiMethod';
+
 export default {
   name: "FrequentlyAsked",
   data() {
     return {
-      faqs: [
-        { question: "질문 질문 질문 질문 질문?", answer: "답변 답변 답변 답변 답변 답변 답변 답변 답변 답변." },
-        { question: "질문 질문 질문 질문 질문?", answer: "답변 답변 답변 답변 답변 답변 답변 답변 답변 답변." },
-        { question: "질문 질문 질문 질문 질문?", answer: "답변 답변 답변 답변 답변 답변 답변 답변." },
-      ],
-      activeIndex: null, // 현재 펼쳐진 FAQ의 인덱스
+      faqs: [],
+      activeIndex: null,
     };
+  },
+  async created() {
+    try {
+      this.faqs = await fetchFaqs();
+    } catch (error) {
+      alert(error.message || "FAQ 데이터를 불러오는 중 문제가 발생했습니다.");
+    }
   },
   methods: {
     toggleAnswer(index) {
-      this.activeIndex = this.activeIndex === index ? null : index; // 클릭한 항목을 토글
+      this.activeIndex = this.activeIndex === index ? null : index;
     },
   },
 };
 </script>
+
 
 <style scoped>
 .faq-container {

@@ -55,11 +55,13 @@
 </template>
 
 <script>
+import { updateUserInfo } from '@/api/apiMethod';
+
 export default {
   name: "MyPage",
   data() {
     return {
-      selectedMenu: "edit-info", // 기본 메뉴 선택
+      selectedMenu: "edit-info",
       userInfo: {
         email: "",
         password: "",
@@ -73,12 +75,18 @@ export default {
     selectMenu(menu) {
       this.selectedMenu = menu;
     },
-    updateInfo() {
+    async updateInfo() {
       if (this.userInfo.password !== this.confirmPassword) {
         alert("비밀번호가 일치하지 않습니다.");
         return;
       }
-      alert("정보가 성공적으로 수정되었습니다!");
+      try {
+        await updateUserInfo(this.userInfo);
+        alert("정보가 성공적으로 수정되었습니다!");
+        // 필요하다면 사용자 정보 갱신 등 추가 작업
+      } catch (error) {
+        alert(error.message || "회원정보 수정 중 문제가 발생했습니다.");
+      }
     },
   },
 };

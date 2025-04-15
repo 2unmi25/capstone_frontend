@@ -25,27 +25,20 @@
 </template>
 
 <script>
-import { mapState, mapMutations } from 'vuex';
+import { mapState} from 'vuex';
+import { logout as apiLogout } from '@/api/apiMethod';
 
 export default {
   name: 'TempHeader',
   computed: {
     ...mapState(['isLoggedIn', 'user']), // Vuex 상태 가져오기
   },
-  methods: {
-    ...mapMutations(['logout']), // Vuex의 logout mutation 사용
+   methods: {
     async logout() {
       try {
         const token = localStorage.getItem('authToken');
-        
-        // 서버에 로그아웃 요청 (선택 사항)
-        await fetch('https://your-server.com/api/logout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token }),
-        });
-
-        localStorage.removeItem('authToken'); // 토큰 삭제
+        await apiLogout(token);
+        localStorage.removeItem('authToken');
         this.logout(); // Vuex 상태 초기화
         alert('로그아웃되었습니다.');
         this.$router.push('/'); // 홈으로 이동

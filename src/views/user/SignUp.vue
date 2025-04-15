@@ -40,6 +40,8 @@
 </template>
 
 <script>
+import { registerUser } from '@/api/apiMethod';
+
 export default {
   name: 'SignUp',
   data() {
@@ -51,40 +53,28 @@ export default {
       phone: '',
     };
   },
- methods: {
-  async onRegister() {
-    if (this.password !== this.confirmPassword) {
-      alert('비밀번호가 일치하지 않습니다.');
-      return;
-    }
+  methods: {
+    async onRegister() {
+      if (this.password !== this.confirmPassword) {
+        alert('비밀번호가 일치하지 않습니다.');
+        return;
+      }
 
-    try {
-      const response = await fetch('http://localhost:8081/api/v1/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      try {
+        await registerUser({
           email: this.email,
           password: this.password,
           name: this.name,
           phone: this.phone,
-        }),
-      });
+        });
 
-      if (!response.ok) {
-        throw new Error('회원가입에 실패했습니다.');
+        alert('회원가입이 완료되었습니다!');
+        this.$router.push('/login');
+      } catch (error) {
+        alert(error.message || '회원가입 중 문제가 발생했습니다.');
       }
-
-      //const data = await response.json();
-      alert('회원가입이 완료되었습니다!');
-      
-      // 성공 시 추가 작업 (예: 로그인 페이지로 이동)
-      this.$router.push('/login');
-    } catch (error) {
-      alert(error.message || '회원가입 중 문제가 발생했습니다.');
-    }
+    },
   },
-},
-
 };
 </script>
 

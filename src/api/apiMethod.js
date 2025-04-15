@@ -1,0 +1,165 @@
+// 헤더
+export const logout = async (token) => {
+    try {
+      const response = await fetch('https://your-server.com/api/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      return response.ok;
+    } catch (error) {
+      console.error('로그아웃 실패:', error);
+      throw error;
+    }
+  };
+  
+  // 습득물
+  export const fetchFoundItemDetails = async (id) => {
+    try {
+      const response = await fetch(`https://your-server.com/api/found-items/${id}`);
+      if (!response.ok) {
+        throw new Error('데이터를 불러오는 데 실패했습니다.');
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching found item details:', error);
+      throw error;
+    }
+  };
+
+  export const fetchFoundItems = async () => {
+    try {
+      const response = await fetch('https://your-server.com/api/found-items');
+      if (!response.ok) {
+        throw new Error('데이터를 가져오는 데 실패했습니다.');
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching found items:', error);
+      throw error;
+    }
+  };
+  
+  export const searchFoundItems = async (filters) => {
+    const { startDate, endDate, location, category, keyword } = filters;
+    try {
+      const response = await fetch(
+        `https://your-server.com/api/found-items?startDate=${startDate}&endDate=${endDate}&location=${location}&category=${category}&keyword=${keyword}`
+      );
+      if (!response.ok) {
+        throw new Error('검색 결과를 가져오는 데 실패했습니다.');
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Error searching found items:', error);
+      throw error;
+    }
+  };
+
+  // 회원가입
+
+  export const registerUser = async (userData) => {
+    const response = await fetch('http://localhost:8081/api/v1/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userData),
+    });
+  
+    if (!response.ok) {
+      throw new Error('회원가입에 실패했습니다.');
+    }
+    return await response.json();
+  };
+
+  // 로그인
+
+  export const loginUser = async (loginData) => {
+    const response = await fetch('http://localhost:8081/api/v1/users/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(loginData),
+    });
+  
+    if (!response.ok) {
+      throw new Error('아이디 또는 비밀번호가 잘못되었습니다.');
+    }
+    return await response.json();
+  };
+
+  // 마이페이지 개인정보수정
+
+  export const updateUserInfo = async (userData) => {
+    const token = localStorage.getItem('authToken');
+    const response = await fetch('http://localhost:8081/api/v1/users/me', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(userData),
+    });
+  
+    if (!response.ok) {
+      throw new Error('회원정보 수정에 실패했습니다.');
+    }
+    return await response.json();
+  };
+
+  // 분실물 전체 목록 조회
+export const fetchLostItems = async () => {
+  const response = await fetch("https://your-server.com/api/posts");
+  if (!response.ok) throw new Error("데이터를 가져오는 데 실패했습니다.");
+  return await response.json();
+};
+
+
+// 분실물 검색
+export const searchLostItems = async (params) => {
+  const queryParams = new URLSearchParams(params).toString();
+  const response = await fetch(`https://your-server.com/api/posts?${queryParams}`);
+  if (!response.ok) throw new Error("검색 결과를 가져오는 데 실패했습니다.");
+  return await response.json();
+};
+
+
+// 분실물 추가 (이미지 포함)
+export const addLostItem = async (newLostItem) => {
+  const formData = new FormData();
+  formData.append("image", newLostItem.image);
+  formData.append("location", newLostItem.location);
+  formData.append("date", newLostItem.date);
+
+  const response = await fetch("https://your-server.com/api/lost-items", {
+    method: "POST",
+    body: formData,
+  });
+  if (!response.ok) throw new Error("분실물 추가에 실패했습니다.");
+  return await response.json();
+};
+
+// 게시글 작성
+export const createLostPost = async (postData) => {
+  const response = await fetch("https://your-server.com/api/posts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(postData),
+  });
+  if (!response.ok) throw new Error("게시글 작성에 실패했습니다.");
+  return await response.json();
+};
+
+
+// 분실물 상세 조회
+export const fetchLostItemDetails = async (id) => {
+  const response = await fetch(`https://your-server.com/api/found-items/${id}`);
+  if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
+  return await response.json();
+};
+
+// FAQ
+
+export const fetchFaqs = async () => {
+  const response = await fetch('https://your-server.com/api/faqs');
+  if (!response.ok) throw new Error('FAQ 데이터를 불러오는 데 실패했습니다.');
+  return await response.json();
+};

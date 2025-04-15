@@ -27,6 +27,8 @@
 
 
 <script>
+import { loginUser } from '@/api/apiMethod';
+
 export default {
   data() {
     return {
@@ -36,43 +38,35 @@ export default {
     };
   },
   methods: {
-  async login() {
-  if (!this.email || !this.password) {
-    alert('이메일과 비밀번호를 입력해주세요.');
-    return;
-  }
+    async login() {
+      if (!this.email || !this.password) {
+        alert('이메일과 비밀번호를 입력해주세요.');
+        return;
+      }
 
-  try {
-    const response = await fetch('http://localhost:8081/api/v1/users/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: this.email,
-        password: this.password,
-        rememberMe: this.rememberMe,
-      }),
-    });
+      try {
+        const data = await loginUser({
+          email: this.email,
+          password: this.password,
+          rememberMe: this.rememberMe,
+        });
 
-    if (!response.ok) {
-      throw new Error('아이디 또는 비밀번호가 잘못되었습니다.');
-    }
+        localStorage.setItem('authToken', data.token); // 토큰 저장
+        alert('로그인 성공!');
 
-    const data = await response.json();
-    localStorage.setItem('authToken', data.token); // 토큰 저장
-    alert('로그인 성공!');
+        // Vuex 상태 업데이트
+        this.$store.commit('login', data);
 
-    // Vuex 상태 업데이트
-    this.$store.commit('login', data);
-
-    // 메인 홈페이지로 이동
-    this.$router.push('/');
-  } catch (error) {
-    alert(error.message || '로그인 중 문제가 발생했습니다.');
-    }
-  }
+        // 메인 홈페이지로 이동
+        this.$router.push('/');
+      } catch (error) {
+        alert(error.message || '로그인 중 문제가 발생했습니다.');
+      }
+    },
   },
 };
 </script>
+
 
 <style scoped>
 

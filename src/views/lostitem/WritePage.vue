@@ -56,49 +56,42 @@
 
 <script>
 import CustomModal from "./CustomModal.vue";
+import { fetchLostItems, addLostItem, createLostPost } from "@/api/apiMethod";
+import { formatDate } from "@/utils/utils"; // 날짜 포맷팅 유틸이 있다면
 
 export default {
   components: { CustomModal },
-
   data() {
     return {
-      lostItems: [], // 서버에서 가져온 분실물 리스트
-      selectedItem: null, // 선택된 분실물
-      postTitle: "", // 게시글 제목
-      postContent: "", // 게시글 내용
-      isModalOpen: false, // 모달 창 열림 여부
-      newItem: { image: null, location: "", date: "" }, // 새 분실물 정보
+      lostItems: [],
+      selectedItem: null,
+      postTitle: "",
+      postContent: "",
+      isModalOpen: false,
+      newItem: { image: null, location: "", date: "" },
     };
   },
-
   methods: {
     async fetchLostItems() {
       try {
-        const response = await fetch("https://your-server.com/api/lost-items");
-        if (!response.ok) throw new Error("데이터를 가져오는 데 실패했습니다.");
-        this.lostItems = await response.json();
+        this.lostItems = await fetchLostItems();
       } catch (error) {
         console.error(error.message);
         alert("데이터를 불러오는 중 문제가 발생했습니다.");
       }
     },
-
     selectItem(item) {
-      this.selectedItem = item; // 선택된 아이템 저장
+      this.selectedItem = item;
     },
-
     openModal() {
-      this.isModalOpen = true; // 모달 열기
+      this.isModalOpen = true;
     },
-
     closeModal() {
-      this.isModalOpen = false; // 모달 닫기
+      this.isModalOpen = false;
     },
-
     handleFileUpload(event) {
-      this.localNewItem.image = event.target.files[0]; // 파일 저장
+      this.newItem.image = event.target.files[0];
     },
-
     async addNewItem(newLostItem) {
       if (
         !newLostItem.location.trim() ||
@@ -108,73 +101,45 @@ export default {
         alert("모든 필드를 입력해주세요.");
         return;
       }
-
-      const formData = new FormData();
-      formData.append("image", newLostItem.image);
-      formData.append("location", newLostItem.location);
-      formData.append("date", newLostItem.date);
-
       try {
-        const response = await fetch("https://your-server.com/api/lost-items", {
-          method: "POST",
-          body: formData,
-        });
-        if (!response.ok) throw new Error("분실물 추가에 실패했습니다.");
-
-        const addedLostItem = await response.json();
-        this.lostItems.push(addedLostItem); // 리스트에 새 항목 추가
-        this.closeModal(); // 모달 닫기
+        const addedLostItem = await addLostItem(newLostItem);
+        this.lostItems.push(addedLostItem);
+        this.closeModal();
       } catch (error) {
         console.error(error.message);
         alert("분실물 추가 중 문제가 발생했습니다.");
       }
     },
-
-async submitPost() {
-  // 입력값 검증
-  if (!this.selectedItem || !this.postTitle.trim() || !this.postContent.trim()) {
-    alert('모든 필드를 입력해주세요.');
-    return;
-  }
-
-  // 서버로 보낼 데이터
-  const postData = {
-    title: this.postTitle,
-    content: this.postContent,
-    lostItemId: this.selectedItem.id, // 선택된 분실물의 ID
-  };
-
-  try {
-    // POST 요청 보내기
-    const response = await fetch('https://your-server.com/api/posts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(postData),
-    });
-
-    if (!response.ok) throw new Error('게시글 작성에 실패했습니다.');
-
-    // 성공 메시지 표시 및 이동
-    alert('게시글이 성공적으로 작성되었습니다!');
-    this.$router.push('/lost-items'); // 분실물 리스트 페이지로 이동
-  } catch (error) {
-    console.error(error.message);
-    alert('게시글 작성 중 문제가 발생했습니다.');
-  }
-},
-
-
-
-    cancelPost() {
-      this.$router.push("/lost-items"); // 취소 시 리스트 페이지로 이동
+    async submitPost() {
+      if (!this.selectedItem || !this.postTitle.trim() || !this.postContent.trim()) {
+        alert("모든 필드를 입력해주세요.");
+        return;
+      }
+      const postData = {
+        title: this.postTitle,
+        content: this.postContent,
+        lostItemId: this.selectedItem.id,
+      };
+      try {
+        await createLostPost(postData);
+        alert("게시글이 성공적으로 작성되었습니다!");
+        this.$router.push("/lost-items");
+      } catch (error) {
+        console.error(error.message);
+        alert("게시글 작성 중 문제가 발생했습니다.");
+      }
     },
+    cancelPost() {
+      this.$router.push("/lost-items");
+    },
+    formatDate, // 유틸 함수 등록
   },
-
   mounted() {
-    this.fetchLostItems(); // 데이터 로드
+    this.fetchLostItems();
   },
 };
 </script>
+
 
 <style scoped>
 /* 스타일은 사진의 레이아웃을 참고하여 작성 */

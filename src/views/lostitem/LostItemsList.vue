@@ -166,10 +166,12 @@
 </template>
 
 <script>
+import { fetchLostItems, searchLostItems } from '@/api/apiMethod';
+
 export default {
   data() {
     return {
-      viewMode: "list", // 'list' 또는 'grid'
+      viewMode: "list",
       currentPage: 1,
       itemsPerPage: 10,
       startDate: "2025-04-02",
@@ -177,7 +179,7 @@ export default {
       selectedLocation: "",
       selectedCategory: "",
       searchKeyword: "",
-      items: [], // 서버에서 가져올 데이터로 초기화
+      items: [],
     };
   },
   computed: {
@@ -205,32 +207,25 @@ export default {
   methods: {
     async fetchItems() {
       try {
-        const response = await fetch("https://your-server.com/api/posts"); // 실제 API URL로 변경
-        if (!response.ok) throw new Error("데이터를 가져오는 데 실패했습니다.");
-        this.items = await response.json();
+        this.items = await fetchLostItems();
       } catch (error) {
         console.error(error.message);
         alert("데이터를 불러오는 중 문제가 발생했습니다.");
       }
     },
     goToDetail(id) {
-      this.$router.push(`/found-items/${id}`); // 상세 페이지로 이동
+      this.$router.push(`/found-items/${id}`);
     },
     async searchItems() {
-      const queryParams = new URLSearchParams({
+      const params = {
         startDate: this.startDate,
         endDate: this.endDate,
         location: this.selectedLocation,
         category: this.selectedCategory,
         keyword: this.searchKeyword,
-      }).toString();
-
+      };
       try {
-        const response = await fetch(
-          `https://your-server.com/api/posts?${queryParams}`
-        ); // 검색 API 호출
-        if (!response.ok) throw new Error("검색 결과를 가져오는 데 실패했습니다.");
-        this.items = await response.json();
+        this.items = await searchLostItems(params);
       } catch (error) {
         console.error(error.message);
         alert("검색 중 문제가 발생했습니다.");
@@ -238,7 +233,7 @@ export default {
     },
   },
   mounted() {
-    this.fetchItems(); // 컴포넌트가 마운트될 때 데이터 로드
+    this.fetchItems();
   },
 };
 </script>

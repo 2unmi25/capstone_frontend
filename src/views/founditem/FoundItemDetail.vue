@@ -35,6 +35,9 @@
 </template>
 
 <script>
+import { fetchFoundItemDetails } from '@/api/apiMethod';
+import { formatDate, formatDetailDate, getImageUrl } from '@/utils/utils';
+
 export default {
   data() {
     return {
@@ -50,32 +53,16 @@ export default {
     async fetchItemDetails(id) {
       this.isLoading = true;
       try {
-        const response = await fetch(`https://your-server.com/api/found-items/${id}`);
-        if (!response.ok) {
-          throw new Error('데이터를 불러오는 데 실패했습니다.');
-        }
-        const data = await response.json();
-        this.item = data;
+        this.item = await fetchFoundItemDetails(id);
       } catch (error) {
-        console.error('Error fetching item details:', error);
         alert('데이터를 불러오는 중 문제가 발생했습니다.');
       } finally {
         this.isLoading = false;
       }
     },
-    formatDate(dateStr) {
-      const date = new Date(dateStr);
-      return `${date.getFullYear().toString().substring(2)}.${(date.getMonth() + 1)
-        .toString()
-        .padStart(2, '0')}.${date.getDate().toString().padStart(2, '0')}`;
-    },
-    formatDetailDate(dateStr) {
-      const date = new Date(dateStr);
-      return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${date.getHours()}:00 경`;
-    },
-    getImageUrl(imagePath) {
-      return `https://your-server.com${imagePath}`;
-    },
+    formatDate,
+    formatDetailDate,
+    getImageUrl,
   },
 };
 </script>

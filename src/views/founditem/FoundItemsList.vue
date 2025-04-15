@@ -1,22 +1,16 @@
 <template>
   <div class="found-items-container">
     <!-- 검색 필터 영역 -->
-
     <div class="search-filter-container">
       <div class="filter-row">
         <div class="filter-group">
           <div class="filter-label">기간</div>
-
           <input type="date" v-model="startDate" class="date-input" />
-
           <span class="date-separator">~</span>
-
           <input type="date" v-model="endDate" class="date-input" />
         </div>
-
         <div class="filter-group">
           <div class="filter-label">분류명</div>
-
           <input
             type="text"
             v-model="searchKeyword"
@@ -25,41 +19,28 @@
           />
         </div>
       </div>
-
       <!-- 위치와 카테고리 -->
-
       <div class="filter-row">
         <div class="filter-group">
           <div class="filter-label">위치</div>
-
           <select v-model="selectedLocation" class="filter-location">
             <option value="">선택</option>
-
             <option value="충무관">충무관</option>
-
             <option value="광개토관">광개토관</option>
-
             <option value="학술정보원">학술정보원</option>
           </select>
         </div>
-
         <div class="filter-group">
           <div class="filter-label">카테고리</div>
-
           <select v-model="selectedCategory" class="filter-category">
             <option value="">선택</option>
-
             <option value="지갑">지갑</option>
-
             <option value="귀중품">귀중품</option>
-
             <option value="화장품">화장품</option>
           </select>
         </div>
       </div>
-
       <!-- 검색 버튼 -->
-
       <div class="search-row">
         <button class="search-button" @click="searchItems">검색</button>
       </div>
@@ -151,17 +132,19 @@
 </template>
 
 <script>
+import { fetchFoundItems, searchFoundItems } from '@/api/apiMethod';
+
 export default {
   data() {
     return {
-      viewMode: "list", // 'list' 또는 'grid'
+      viewMode: 'list', // 'list' 또는 'grid'
       currentPage: 1,
       itemsPerPage: 10,
-      startDate: "",
-      endDate: "",
-      selectedLocation: "",
-      selectedCategory: "",
-      searchKeyword: "",
+      startDate: '',
+      endDate: '',
+      selectedLocation: '',
+      selectedCategory: '',
+      searchKeyword: '',
       items: [], // 초기에는 빈 배열
     };
   },
@@ -190,34 +173,27 @@ export default {
   methods: {
     async fetchItems() {
       try {
-        const response = await fetch("https://your-server.com/api/found-items"); // API URL을 실제 URL로 변경
-        if (!response.ok) {
-          throw new Error("데이터를 가져오는 데 실패했습니다.");
-        }
-        const data = await response.json();
-        this.items = data; // API에서 받은 데이터를 items에 저장
+        this.items = await fetchFoundItems();
       } catch (error) {
-        console.error(error.message);
-        alert("데이터를 불러오는 중 문제가 발생했습니다.");
+        alert('데이터를 불러오는 중 문제가 발생했습니다.');
+      }
+    },
+    async searchItems() {
+      try {
+        const filters = {
+          startDate: this.startDate,
+          endDate: this.endDate,
+          location: this.selectedLocation,
+          category: this.selectedCategory,
+          keyword: this.searchKeyword,
+        };
+        this.items = await searchFoundItems(filters);
+      } catch (error) {
+        alert('검색 중 문제가 발생했습니다.');
       }
     },
     goToDetail(id) {
       this.$router.push(`/found-items/${id}`);
-    },
-    async searchItems() {
-      try {
-        const response = await fetch(
-          `https://your-server.com/api/found-items?startDate=${this.startDate}&endDate=${this.endDate}&location=${this.selectedLocation}&category=${this.selectedCategory}&keyword=${this.searchKeyword}`
-        );
-        if (!response.ok) {
-          throw new Error("검색 결과를 가져오는 데 실패했습니다.");
-        }
-        const data = await response.json();
-        this.items = data; // 검색 결과를 items에 저장
-      } catch (error) {
-        console.error(error.message);
-        alert("검색 중 문제가 발생했습니다.");
-      }
     },
   },
   mounted() {
