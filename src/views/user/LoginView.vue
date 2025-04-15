@@ -50,8 +50,6 @@ export default {
           password: this.password,
           rememberMe: this.rememberMe,
         });
-
-        localStorage.setItem('authToken', data.token); // 토큰 저장
         alert('로그인 성공!');
 
         // Vuex 상태 업데이트

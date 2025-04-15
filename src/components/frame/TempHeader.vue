@@ -35,17 +35,16 @@ export default {
   },
    methods: {
     async logout() {
-      try {
-        const token = localStorage.getItem('authToken');
-        await apiLogout(token);
-        localStorage.removeItem('authToken');
-        this.logout(); // Vuex 상태 초기화
-        alert('로그아웃되었습니다.');
-        this.$router.push('/'); // 홈으로 이동
-      } catch (error) {
-        console.error('로그아웃 실패:', error);
-      }
-    },
+  try {
+    await apiLogout(); // 쿠키 기반 로그아웃
+    this.$store.commit('logout'); // Vuex 상태 초기화 (mutation 이름에 맞게 수정)
+    alert('로그아웃되었습니다.');
+    this.$router.push('/'); // 홈으로 이동
+  } catch (error) {
+    console.error('로그아웃 실패:', error);
+  }
+}
+
   },
 };
 </script>

@@ -25,6 +25,10 @@ export default {
     TempHeader,
     TempFooter,
   },  
+   created() {
+    // 새로고침 시 로그인 상태 복구
+    this.$store.dispatch('fetchUserIfLoggedIn');
+  },
 };
 </script>
 

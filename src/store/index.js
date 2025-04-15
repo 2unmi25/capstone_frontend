@@ -20,13 +20,38 @@ export default createStore({
   actions: {
     // 비동기 로그인 처리 (예시)
     async login({ commit }, credentials) {
-      // 실제 API 호출 부분 (예시)
-      const response = await fetch('/api/login', {
+      const response = await fetch('http://localhost:8081/api/v1/users/login', {
         method: 'POST',
-        body: JSON.stringify(credentials)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credentials),
+        credentials: 'include',
       });
-      const userData = await response.json();
+    
+      if (!response.ok) throw new Error('로그인 실패');
+    
+      // 서버가 로그인 시 사용자 정보를 바로 반환하지 않으면, 추가로 사용자 정보 API 호출
+      const userResponse = await fetch('http://localhost:8081/api/v1/users/myPage', {
+        credentials: 'include',
+      });
+      if (!userResponse.ok) throw new Error('사용자 정보 조회 실패');
+      const userData = await userResponse.json();
       commit('login', userData);
-    }
+    },
+    // 새로고침시 로그인상태
+    async fetchUserIfLoggedIn({ commit }) {
+      try {
+        const response = await fetch('http://localhost:8081/api/v1/users/myPage', {
+          credentials: 'include', // 쿠키 인증
+        });
+        if (response.ok) {
+          const userData = await response.json();
+          commit('login', userData);
+        }
+        // else: 로그인 안 된 상태이므로 아무것도 안 함
+      } catch (e) {
+        // 네트워크 에러 등 무시
+      }
+    },
   }
+  
 });
