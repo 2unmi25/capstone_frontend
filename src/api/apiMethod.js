@@ -13,23 +13,27 @@
     return await response.json();
   };
 
-
-  // 마이페이지 개인정보수정
-
+// 회원 정보 수정
   export const updateUserInfo = async (userData) => {
-    const response = await fetch('http://localhost:8081/api/v1/users/me', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData),
-      credentials: 'include', // ★ 추가
+    const response = await fetch('http://localhost:8081/api/v1/users/update', {
+      method: 'PATCH',
+      headers: { 
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: userData.name,          // 이름만 전송
+        phone: userData.phone  // 전화번호만 전송
+      }),
+      credentials: 'include'
     });
   
     if (!response.ok) {
-      throw new Error('회원정보 수정에 실패했습니다.');
+      const errorData = await response.json();
+      throw new Error(errorData.message || '회원정보 수정 실패');
     }
+    
     return await response.json();
   };
-  
 
  // 로그인
 
@@ -78,7 +82,7 @@ export const logout = async () => {
 
   export const fetchFoundItems = async () => {
     try {
-      const response = await fetch('https://your-server.com/api/found-items');
+      const response = await fetch('http://localhost:8081/api/items');
       if (!response.ok) {
         throw new Error('데이터를 가져오는 데 실패했습니다.');
       }
