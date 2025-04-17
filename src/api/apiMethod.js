@@ -174,9 +174,44 @@ export const fetchLostItemDetails = async (id) => {
 };
 
 // FAQ
-
 export const fetchFaqs = async () => {
   const response = await fetch('https://your-server.com/api/faqs');
   if (!response.ok) throw new Error('FAQ 데이터를 불러오는 데 실패했습니다.');
   return await response.json();
+};
+
+// 내가 쓴 게시글
+export const fetchMyPosts = async (page = 0, size = 10) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/posts?page=${page}&size=${size}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내가 쓴 글을 불러오지 못했습니다.');
+  return await response.json(); // Page<PostResponse>
+};
+
+//내가 쓴 댓글
+export const fetchMyComments = async (page = 0, size = 10) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/comments?page=${page}&size=${size}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내가 쓴 댓글을 불러오지 못했습니다.');
+  return await response.json(); // Page<CommentResponse>
+};
+
+//내가 문의한 내역
+export const fetchMyInquiries = async (page = 0, size = 10) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries?page=${page}&size=${size}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내 문의 내역을 불러오지 못했습니다.');
+  return await response.json(); // Page<InquiryResponse>
+};
+
+//내 분실물
+export const fetchMyLostItems = async () => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/items`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내 분실물 목록을 불러오지 못했습니다.');
+  return await response.json(); // List<LostItem>
 };

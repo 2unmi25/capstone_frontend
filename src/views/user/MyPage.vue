@@ -97,12 +97,71 @@
           </div>
         </div>
       </section>
+
+      <!-- 내가 쓴 글 -->
+      <section v-if="selectedMenu === 'mypost'" class="mypost-list">
+        <div class="form-container">
+          <h2>내가 쓴 글</h2>
+          <ul>
+            <li v-for="post in myPosts" :key="post.id">
+              {{ post.title }} ({{ post.createdAt }})
+            </li>
+          </ul>
+          <p v-if="myPosts.length === 0">작성한 글이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 내가 쓴 댓글 -->
+      <section v-if="selectedMenu === 'mycomment'" class="mycomment-list">
+        <div class="form-container">
+          <h2>내가 쓴 댓글</h2>
+          <ul>
+            <li v-for="comment in myComments" :key="comment.id">
+              {{ comment.content }} ({{ comment.createdAt }})
+            </li>
+          </ul>
+          <p v-if="myComments.length === 0">작성한 댓글이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 내 분실물 -->
+      <section v-if="selectedMenu === 'myLostItem'" class="mylostitem-list">
+        <div class="form-container">
+          <h2>내 분실물</h2>
+          <ul>
+            <li v-for="item in myLostItems" :key="item.id">
+              {{ item.name }} ({{ item.date }})
+            </li>
+          </ul>
+          <p v-if="myLostItems.length === 0">등록한 분실물이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 내가 문의한 내역 -->
+      <section v-if="selectedMenu === 'inquiries'" class="myinquiries-list">
+        <div class="form-container">
+          <h2>내가 문의한 내역</h2>
+          <ul>
+            <li v-for="inquiry in myInquiries" :key="inquiry.id">
+              {{ inquiry.title }} ({{ inquiry.createdAt }})
+            </li>
+          </ul>
+          <p v-if="myInquiries.length === 0">문의한 내역이 없습니다.</p>
+        </div>
+      </section>
     </div>
   </div>
 </template>
 
 <script>
-import { updateUserInfo, deleteUser } from '@/api/apiMethod';
+import {
+  updateUserInfo,
+  deleteUser,
+  fetchMyPosts,
+  fetchMyComments,
+  fetchMyLostItems,
+  fetchMyInquiries,
+} from "@/api/apiMethod";
 
 export default {
   data() {
@@ -118,6 +177,42 @@ export default {
   methods: {
     selectMenu(menu) {
       this.selectedMenu = menu;
+      if (menu === "mypost") this.loadMyPosts();
+      if (menu === "mycomment") this.loadMyComments();
+      if (menu === "myLostItem") this.loadMyLostItems();
+      if (menu === "inquiries") this.loadMyInquiries();
+    },
+    async loadMyPosts() {
+      try {
+        const data = await fetchMyPosts();
+        this.myPosts = data.content || data; // Page 객체면 content, 아니면 배열
+      } catch (e) {
+        alert(e.message);
+      }
+    },
+    async loadMyComments() {
+      try {
+        const data = await fetchMyComments();
+        this.myComments = data.content || data;
+      } catch (e) {
+        alert(e.message);
+      }
+    },
+    async loadMyLostItems() {
+      try {
+        const data = await fetchMyLostItems();
+        this.myLostItems = data.content || data;
+      } catch (e) {
+        alert(e.message);
+      }
+    },
+    async loadMyInquiries() {
+      try {
+        const data = await fetchMyInquiries();
+        this.myInquiries = data.content || data;
+      } catch (e) {
+        alert(e.message);
+      }
     },
     async updateInfo() {
       try {
@@ -131,20 +226,19 @@ export default {
       try {
         const userId = this.$store.state.user?.id;
         if (!userId) {
-          alert('로그인 정보가 없습니다.');
+          alert("로그인 정보가 없습니다.");
           return;
         }
         await deleteUser(userId);
-        alert('회원 탈퇴가 완료되었습니다.');
-        this.$store.commit('logout');
-        this.$router.push('/');
+        alert("회원 탈퇴가 완료되었습니다.");
+        this.$store.commit("logout");
+        this.$router.push("/");
       } catch (error) {
-        alert(error.message || '회원 탈퇴 중 문제가 발생했습니다.');
+        alert(error.message || "회원 탈퇴 중 문제가 발생했습니다.");
       }
     },
   },
 };
-
 </script>
 
 <style scoped>
@@ -214,11 +308,10 @@ export default {
   border-radius: 10px; /* 모서리 둥글게 */
   background-color: #ffffff; /* 흰색 배경 */
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px; /* 그림자 추가 */
-  
 }
 
 .form-container h2 {
-  text-align:center;
+  text-align: center;
 }
 /* 폼 그룹 스타일 */
 .form-group {
@@ -255,7 +348,6 @@ export default {
   padding: 40px;
   margin: 0 auto;
   width: 800px;
-  
 }
 .withdraw-button {
   width: calc(100% - 10px);
@@ -268,13 +360,17 @@ export default {
   padding: 15px 40px;
   cursor: pointer;
   margin-top: 30px;
-  
 }
 .modal-backdrop {
   position: fixed;
-  top: 0; left: 0; width: 100vw; height: 100vh;
-  background: rgba(0,0,0,0.4);
-  display: flex; align-items: center; justify-content: center;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 1000;
 }
 .modal-container {
@@ -285,7 +381,9 @@ export default {
 }
 .modal-buttons {
   margin-top: 20px;
-  display: flex; justify-content: center; gap: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
 }
 .modal-buttons button {
   padding: 8px 24px;
@@ -301,5 +399,4 @@ export default {
 .modal-buttons button:last-child {
   background: #f8f9fa;
 }
-
 </style>
