@@ -9,12 +9,42 @@
       <!-- 사이드바 -->
       <aside class="sidebar">
         <ul>
-          <li @click="selectMenu('edit-info')" :class="{ active: selectedMenu === 'edit-info' }">개인정보 수정</li>
-          <li @click="selectMenu('mypost')" :class="{ active: selectedMenu === 'mypost' }">내가 쓴 글</li>
-          <li @click="selectMenu('mycomment')" :class="{ active: selectedMenu === 'mycomment' }">내가 쓴 댓글</li>
-          <li @click="selectMenu('myLostItem')" :class="{ active: selectedMenu === 'myLostItem' }">내 분실물</li>
-          <li @click="selectMenu('inquiries')" :class="{ active: selectedMenu === 'inquiries' }">내가 문의한 내역</li>
-          <li @click="selectMenu('withdraw')" :class="{ active: selectedMenu === 'withdraw' }">회원 탈퇴</li>
+          <li
+            @click="selectMenu('edit-info')"
+            :class="{ active: selectedMenu === 'edit-info' }"
+          >
+            개인정보 수정
+          </li>
+          <li
+            @click="selectMenu('mypost')"
+            :class="{ active: selectedMenu === 'mypost' }"
+          >
+            내가 쓴 글
+          </li>
+          <li
+            @click="selectMenu('mycomment')"
+            :class="{ active: selectedMenu === 'mycomment' }"
+          >
+            내가 쓴 댓글
+          </li>
+          <li
+            @click="selectMenu('myLostItem')"
+            :class="{ active: selectedMenu === 'myLostItem' }"
+          >
+            내 분실물
+          </li>
+          <li
+            @click="selectMenu('inquiries')"
+            :class="{ active: selectedMenu === 'inquiries' }"
+          >
+            내가 문의한 내역
+          </li>
+          <li
+            @click="selectMenu('withdraw')"
+            :class="{ active: selectedMenu === 'withdraw' }"
+          >
+            회원 탈퇴
+          </li>
         </ul>
       </aside>
 
@@ -22,15 +52,24 @@
       <section class="info-edit-form" v-if="selectedMenu === 'edit-info'">
         <div class="form-container">
           <form @submit.prevent="updateInfo">
-
             <div class="form-group">
               <label for="name">이름</label>
-              <input id="name" type="text" v-model="userInfo.name" placeholder="이름을 입력하세요" />
+              <input
+                id="name"
+                type="text"
+                v-model="userInfo.name"
+                placeholder="이름을 입력하세요"
+              />
             </div>
 
             <div class="form-group">
               <label for="phone">전화번호</label>
-              <input id="phone" type="tel" v-model="userInfo.phone" placeholder="'-' 없이 입력하세요" />
+              <input
+                id="phone"
+                type="tel"
+                v-model="userInfo.phone"
+                placeholder="'-' 없이 입력하세요"
+              />
             </div>
 
             <!-- 수정하기 버튼 -->
@@ -38,22 +77,42 @@
           </form>
         </div>
       </section>
+
+      <!-- 회원 탈퇴 폼 -->
+      <section class="withdraw-form" v-if="selectedMenu === 'withdraw'">
+        <div class="form-container">
+          <h2>찾아주세종</h2>
+          <button class="withdraw-button" @click="showWithdrawModal = true">
+            탈퇴하기
+          </button>
+        </div>
+        <!-- 모달 -->
+        <div v-if="showWithdrawModal" class="modal-backdrop">
+          <div class="modal-container">
+            <p>정말로 탈퇴하시겠습니까?</p>
+            <div class="modal-buttons">
+              <button @click="withdraw">확인</button>
+              <button @click="showWithdrawModal = false">취소</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </template>
 
 <script>
-import { updateUserInfo } from '@/api/apiMethod';
+import { updateUserInfo, deleteUser } from '@/api/apiMethod';
 
 export default {
-  name: "MyPage",
   data() {
     return {
       selectedMenu: "edit-info",
       userInfo: {
-        name: "",          
-        phone: "",   
+        name: "",
+        phone: "",
       },
+      showWithdrawModal: false,
     };
   },
   methods: {
@@ -64,13 +123,28 @@ export default {
       try {
         await updateUserInfo(this.userInfo);
         alert("정보가 성공적으로 수정되었습니다!");
-        // 필요하다면 사용자 정보 갱신 등 추가 작업
       } catch (error) {
         alert(error.message || "회원정보 수정 중 문제가 발생했습니다.");
       }
     },
+    async withdraw() {
+      try {
+        const userId = this.$store.state.user?.id;
+        if (!userId) {
+          alert('로그인 정보가 없습니다.');
+          return;
+        }
+        await deleteUser(userId);
+        alert('회원 탈퇴가 완료되었습니다.');
+        this.$store.commit('logout');
+        this.$router.push('/');
+      } catch (error) {
+        alert(error.message || '회원 탈퇴 중 문제가 발생했습니다.');
+      }
+    },
   },
 };
+
 </script>
 
 <style scoped>
@@ -90,14 +164,13 @@ export default {
   text-align: left;
   padding: 2px;
   border-radius: 5px;
-  padding-left:30px;
+  padding-left: 30px;
 }
 
 /* 헤더의 글자 크기 조정 */
 .mypage-header h1 {
   font-size: 24px; /* 글자 크기를 줄임 */
 }
-
 
 /* 콘텐츠 영역 */
 .mypage-content {
@@ -127,7 +200,7 @@ export default {
 
 /* 개인정보 수정 폼 */
 .info-edit-form {
-    padding:40px;
+  padding: 40px;
   flex-grow: 1; /* 남은 공간 차지 */
   display: flex; /* 중앙 배치 */
   justify-content: center; /* 가로 중앙 정렬 */
@@ -140,9 +213,13 @@ export default {
   padding: 20px; /* 내부 여백 */
   border-radius: 10px; /* 모서리 둥글게 */
   background-color: #ffffff; /* 흰색 배경 */
-  box-shadow: rgba(0,0,0,0.1) 0px 4px 6px; /* 그림자 추가 */
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px; /* 그림자 추가 */
+  
 }
 
+.form-container h2 {
+  text-align:center;
+}
 /* 폼 그룹 스타일 */
 .form-group {
   margin-bottom: 15px;
@@ -169,6 +246,60 @@ export default {
   font-weight: bold; /* 텍스트 굵기 */
   cursor: pointer; /* 마우스 오버 시 손가락 모양 표시 */
   transition: background-color 0.3s ease; /* 배경색 변화 애니메이션 */
+}
+
+.withdraw-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  margin: 0 auto;
+  width: 800px;
+  
+}
+.withdraw-button {
+  width: calc(100% - 10px);
+  background-color: #a1203c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 15px 40px;
+  cursor: pointer;
+  margin-top: 30px;
+  
+}
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal-container {
+  background: white;
+  padding: 32px 40px;
+  border-radius: 10px;
+  text-align: center;
+}
+.modal-buttons {
+  margin-top: 20px;
+  display: flex; justify-content: center; gap: 20px;
+}
+.modal-buttons button {
+  padding: 8px 24px;
+  font-size: 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+.modal-buttons button:first-child {
+  background: #a1203c;
+  color: white;
+}
+.modal-buttons button:last-child {
+  background: #f8f9fa;
 }
 
 </style>

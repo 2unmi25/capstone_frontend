@@ -65,6 +65,15 @@ export const logout = async () => {
   }
 };
 
+//회원 탈퇴
+export const deleteUser = async (userId) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/${userId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('회원 탈퇴에 실패했습니다.');
+  return response;
+};
   
   // 습득물
   export const fetchFoundItemDetails = async (id) => {
