@@ -10,7 +10,9 @@
       <aside class="sidebar">
         <ul>
           <li @click="selectMenu('edit-info')" :class="{ active: selectedMenu === 'edit-info' }">개인정보 수정</li>
-          <li @click="selectMenu('mypost')" :class="{ active: selectedMenu === 'mypost' }">내가 쓴 게시글</li>
+          <li @click="selectMenu('mypost')" :class="{ active: selectedMenu === 'mypost' }">내가 쓴 글</li>
+          <li @click="selectMenu('mycomment')" :class="{ active: selectedMenu === 'mycomment' }">내가 쓴 댓글</li>
+          <li @click="selectMenu('myLostItem')" :class="{ active: selectedMenu === 'myLostItem' }">내 분실물</li>
           <li @click="selectMenu('inquiries')" :class="{ active: selectedMenu === 'inquiries' }">내가 문의한 내역</li>
           <li @click="selectMenu('withdraw')" :class="{ active: selectedMenu === 'withdraw' }">회원 탈퇴</li>
         </ul>
@@ -20,20 +22,6 @@
       <section class="info-edit-form" v-if="selectedMenu === 'edit-info'">
         <div class="form-container">
           <form @submit.prevent="updateInfo">
-            <div class="form-group">
-              <label for="email">이메일</label>
-              <input id="email" type="email" v-model="userInfo.email"  placeholder="이메일을 입력하세요" />
-            </div>
-
-            <div class="form-group">
-              <label for="password">비밀번호</label>
-              <input id="password" type="password" v-model="userInfo.password" placeholder="비밀번호를 입력하세요" />
-            </div>
-
-            <div class="form-group">
-              <label for="confirmPassword">비밀번호 확인</label>
-              <input id="confirmPassword" type="password" v-model="confirmPassword" placeholder="비밀번호를 다시 입력하세요" />
-            </div>
 
             <div class="form-group">
               <label for="name">이름</label>
@@ -42,7 +30,7 @@
 
             <div class="form-group">
               <label for="phone">전화번호</label>
-              <input id="phone" type="tel" v-model="userInfo.phoneNumber" placeholder="'-' 없이 입력하세요" />
+              <input id="phone" type="tel" v-model="userInfo.phone" placeholder="'-' 없이 입력하세요" />
             </div>
 
             <!-- 수정하기 버튼 -->
@@ -63,12 +51,9 @@ export default {
     return {
       selectedMenu: "edit-info",
       userInfo: {
-        email: "",
-        password: "",
-        name: "",
-        phoneNumber: "",
+        name: "",          
+        phone: "",   
       },
-      confirmPassword: "",
     };
   },
   methods: {
@@ -76,10 +61,6 @@ export default {
       this.selectedMenu = menu;
     },
     async updateInfo() {
-      if (this.userInfo.password !== this.confirmPassword) {
-        alert("비밀번호가 일치하지 않습니다.");
-        return;
-      }
       try {
         await updateUserInfo(this.userInfo);
         alert("정보가 성공적으로 수정되었습니다!");
