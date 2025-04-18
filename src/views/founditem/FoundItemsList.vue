@@ -19,7 +19,6 @@
           />
         </div>
       </div>
-      <!-- 위치와 카테고리 -->
       <div class="filter-row">
         <div class="filter-group">
           <div class="filter-label">위치</div>
@@ -40,14 +39,12 @@
           </select>
         </div>
       </div>
-      <!-- 검색 버튼 -->
       <div class="search-row">
-        <button class="search-button" @click="searchItems">검색</button>
+        <button class="search-button" @click="searchItems(1)">검색</button>
       </div>
     </div>
 
     <!-- 보기 전환 버튼 -->
-
     <div class="view-toggle">
       <button
         @click="viewMode = 'list'"
@@ -56,7 +53,6 @@
       >
         <i class="list-icon">☰</i>
       </button>
-
       <button
         @click="viewMode = 'grid'"
         :class="{ active: viewMode === 'grid' }"
@@ -67,24 +63,20 @@
     </div>
 
     <!-- 리스트 보기 -->
-
     <div v-if="viewMode === 'list'" class="list-view">
       <table>
         <tbody>
           <tr
-            v-for="(item, index) in displayItems"
+            v-for="(item, index) in items"
             :key="item.id"
             @click="goToDetail(item.id)"
             class="item-row"
           >
-            <td class="item-number">{{ index + 1 }}</td>
-
+            <td class="item-number">{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
             <td class="item-image">
               <img :src="item.image" alt="습득물 이미지" />
             </td>
-
             <td class="item-name">{{ item.name }}</td>
-
             <td class="item-date">{{ item.date }}</td>
           </tr>
         </tbody>
@@ -92,11 +84,10 @@
     </div>
 
     <!-- 그리드 보기 -->
-
     <div v-else class="grid-view">
       <div class="grid-container">
         <div
-          v-for="item in displayItems"
+          v-for="item in items"
           :key="item.id"
           class="grid-item"
           @click="goToDetail(item.id)"
@@ -104,10 +95,8 @@
           <div class="item-image-container">
             <img :src="item.image" alt="습득물 이미지" class="grid-image" />
           </div>
-
           <div class="item-info">
             <div class="item-date">{{ item.date }}</div>
-
             <div class="item-name">{{ item.name }}</div>
           </div>
         </div>
@@ -115,18 +104,15 @@
     </div>
 
     <!-- 페이지네이션 -->
-
     <div class="pagination">
       <button
         v-for="page in totalPages"
         :key="page"
-        @click="currentPage = page"
+        @click="handlePageChange(page)"
         :class="{ active: currentPage === page }"
       >
         {{ page }}
       </button>
-
-      <button v-if="totalPages > 5" class="next-page">></button>
     </div>
   </div>
 </template>
@@ -137,7 +123,7 @@ import { fetchFoundItems, searchFoundItems } from '@/api/apiMethod';
 export default {
   data() {
     return {
-      viewMode: 'list', // 'list' 또는 'grid'
+      viewMode: 'list',
       currentPage: 1,
       itemsPerPage: 10,
       startDate: '',
@@ -145,40 +131,26 @@ export default {
       selectedLocation: '',
       selectedCategory: '',
       searchKeyword: '',
-      items: [], // 초기에는 빈 배열
+      items: [],
+      totalPages: 1,
+      totalElements: 0,
+      lastSearch: null, // 검색 조건 저장
     };
   },
-  computed: {
-    filteredItems() {
-      return this.items.filter((item) => {
-        const matchesLocation =
-          !this.selectedLocation || item.location === this.selectedLocation;
-        const matchesCategory =
-          !this.selectedCategory || item.category === this.selectedCategory;
-        const matchesKeyword =
-          !this.searchKeyword ||
-          item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
-        return matchesLocation && matchesCategory && matchesKeyword;
-      });
-    },
-    displayItems() {
-      const start = (this.currentPage - 1) * this.itemsPerPage;
-      const end = start + this.itemsPerPage;
-      return this.filteredItems.slice(start, end);
-    },
-    totalPages() {
-      return Math.ceil(this.filteredItems.length / this.itemsPerPage);
-    },
-  },
   methods: {
-    async fetchItems() {
+    async fetchItems(page = 1) {
       try {
-        this.items = await fetchFoundItems();
+        const result = await fetchFoundItems(page - 1, this.itemsPerPage);
+        this.items = result.content || [];
+        this.totalPages = result.totalPages || 1;
+        this.totalElements = result.totalElements || 0;
+        this.currentPage = (result.number || 0) + 1;
+        this.lastSearch = null;
       } catch (error) {
         alert('데이터를 불러오는 중 문제가 발생했습니다.');
       }
     },
-    async searchItems() {
+    async searchItems(page = 1) {
       try {
         const filters = {
           startDate: this.startDate,
@@ -186,10 +158,24 @@ export default {
           location: this.selectedLocation,
           category: this.selectedCategory,
           keyword: this.searchKeyword,
+          page: page - 1,
+          size: this.itemsPerPage,
         };
-        this.items = await searchFoundItems(filters);
+        const result = await searchFoundItems(filters);
+        this.items = result.content || [];
+        this.totalPages = result.totalPages || 1;
+        this.totalElements = result.totalElements || 0;
+        this.currentPage = (result.number || 0) + 1;
+        this.lastSearch = { ...filters };
       } catch (error) {
         alert('검색 중 문제가 발생했습니다.');
+      }
+    },
+    handlePageChange(page) {
+      if (this.lastSearch) {
+        this.searchItems(page);
+      } else {
+        this.fetchItems(page);
       }
     },
     goToDetail(id) {
@@ -197,7 +183,7 @@ export default {
     },
   },
   mounted() {
-    this.fetchItems(); // 컴포넌트가 로드될 때 데이터 가져오기
+    this.fetchItems();
   },
 };
 </script>

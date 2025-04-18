@@ -89,40 +89,34 @@ export const deleteUser = async (userId) => {
     }
   };
 
-  export const fetchFoundItems = async () => {
-    try {
-      const response = await fetch('http://localhost:8081/api/items');
-      if (!response.ok) {
-        throw new Error('데이터를 가져오는 데 실패했습니다.');
-      }
-      return await response.json();
-    } catch (error) {
-      console.error('Error fetching found items:', error);
-      throw error;
-    }
+  export const fetchFoundItems = async (page = 0, size = 10) => {
+    const response = await fetch(`http://localhost:8081/api/v1/items/list/FOUND_ITEM?page=${page}&size=${size}`, {
+      credentials: 'include',
+    });
+    if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
+    return await response.json();
   };
   
   export const searchFoundItems = async (filters) => {
-    const { startDate, endDate, location, category, keyword } = filters;
-    try {
-      const response = await fetch(
-        `https://your-server.com/api/found-items?startDate=${startDate}&endDate=${endDate}&location=${location}&category=${category}&keyword=${keyword}`
-      );
-      if (!response.ok) {
-        throw new Error('검색 결과를 가져오는 데 실패했습니다.');
-      }
-      return await response.json();
-    } catch (error) {
-      console.error('Error searching found items:', error);
-      throw error;
-    }
+    const { startDate, endDate, location, category, keyword, page = 0, size = 10 } = filters;
+    const params = new URLSearchParams({
+      startDate, endDate, place: location, category, keyword, page, size
+    });
+    const response = await fetch(`http://localhost:8081/api/v1/items/list/FOUND_ITEM?${params.toString()}`, {
+      credentials: 'include',
+    });
+    if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
+    return await response.json();
   };
+  
 
 
   // 분실물 전체 목록 조회
 export const fetchLostItems = async () => {
-  const response = await fetch("https://your-server.com/api/posts");
-  if (!response.ok) throw new Error("데이터를 가져오는 데 실패했습니다.");
+  const response = await fetch(`http://localhost:8081/api/v1/items/list/LOST_ITEM`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
 
