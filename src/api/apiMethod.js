@@ -78,7 +78,7 @@ export const deleteUser = async (userId) => {
   // 습득물
   export const fetchFoundItemDetails = async (id) => {
     try {
-      const response = await fetch(`https://your-server.com/api/found-items/${id}`);
+      const response = await fetch(`http://localhost:8081/api/v1/items/${id}`);
       if (!response.ok) {
         throw new Error('데이터를 불러오는 데 실패했습니다.');
       }
@@ -166,7 +166,7 @@ export const createLostPost = async (postData) => {
 
 // 분실물 상세 조회
 export const fetchLostItemDetails = async (id) => {
-  const response = await fetch(`https://your-server.com/api/found-items/${id}`);
+  const response = await fetch(`http://localhost:8081/api/v1/items/${id}`);
   if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
