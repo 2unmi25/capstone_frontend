@@ -111,21 +111,25 @@ export const deleteUser = async (userId) => {
   
 
 
-  // 분실물 전체 목록 조회
-export const fetchLostItems = async () => {
-  const response = await fetch(`http://localhost:8081/api/v1/items/list/LOST_ITEM`, {
+  // 분실물 목록 조회
+export const fetchLostItems = async (page = 0, size = 10) => {
+  const response = await fetch(`http://localhost:8081/api/v1/items/list/LOST_ITEM?page=${page}&size=${size}`, {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
 
-
-// 분실물 검색
-export const searchLostItems = async (params) => {
-  const queryParams = new URLSearchParams(params).toString();
-  const response = await fetch(`https://your-server.com/api/posts?${queryParams}`);
-  if (!response.ok) throw new Error("검색 결과를 가져오는 데 실패했습니다.");
+// 검색
+export const searchLostItems = async (filters) => {
+  const { startDate, endDate, location, category, keyword, page = 0, size = 10 } = filters;
+  const params = new URLSearchParams({
+    startDate, endDate, location, category, keyword, page, size
+  });
+  const response = await fetch(`http://localhost:8081/api/v1/items/list/LOST_ITEM?${params.toString()}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
   return await response.json();
 };
 
