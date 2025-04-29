@@ -73,13 +73,18 @@ export default {
   },
   methods: {
     async fetchLostItems() {
-      try {
-        this.lostItems = await fetchLostItems();
-      } catch (error) {
-        console.error(error.message);
-        alert("데이터를 불러오는 중 문제가 발생했습니다.");
-      }
-    },
+  try {
+    const rawItems = await fetchLostItems();
+    // id와 name이 있는 객체만 남김
+    this.lostItems = (Array.isArray(rawItems) ? rawItems : []).filter(
+      item => item && item.id && item.name
+    );
+  } catch (error) {
+    console.error(error.message);
+    alert("데이터를 불러오는 중 문제가 발생했습니다.");
+  }
+},
+
     selectItem(item) {
       this.selectedItem = item;
     },
