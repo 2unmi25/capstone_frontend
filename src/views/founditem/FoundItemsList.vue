@@ -141,7 +141,10 @@ export default {
     async fetchItems(page = 1) {
       try {
         const result = await fetchFoundItems(page - 1, this.itemsPerPage);
-        this.items = result.content || [];
+this.items = (result.content || []).filter(
+  item => item && item.id && item.name
+);
+
         this.totalPages = result.totalPages || 1;
         this.totalElements = result.totalElements || 0;
         this.currentPage = (result.number || 0) + 1;
@@ -162,7 +165,10 @@ export default {
           size: this.itemsPerPage,
         };
         const result = await searchFoundItems(filters);
-        this.items = result.content || [];
+this.items = (result.content || []).filter(
+  item => item && item.id && item.name
+);
+
         this.totalPages = result.totalPages || 1;
         this.totalElements = result.totalElements || 0;
         this.currentPage = (result.number || 0) + 1;
