@@ -183,27 +183,30 @@ export default {
     };
   },
   computed: {
-    filteredItems() {
-      return this.items.filter((item) => {
-        const matchesLocation =
-          !this.selectedLocation || item.location === this.selectedLocation;
-        const matchesCategory =
-          !this.selectedCategory || item.category === this.selectedCategory;
-        const matchesKeyword =
-          !this.searchKeyword ||
-          item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
-        return matchesLocation && matchesCategory && matchesKeyword;
-      });
-    },
-    displayItems() {
-      const start = (this.currentPage - 1) * this.itemsPerPage;
-      const end = start + this.itemsPerPage;
-      return this.filteredItems.slice(start, end);
-    },
-    totalPages() {
-      return Math.ceil(this.filteredItems.length / this.itemsPerPage);
-    },
+  filteredItems() {
+    // items가 배열이면 그대로, 객체면 Object.values로 변환
+    const itemsArray = Array.isArray(this.items) ? this.items : Object.values(this.items);
+    return itemsArray.filter((item) => {
+      const matchesLocation =
+        !this.selectedLocation || item.location === this.selectedLocation;
+      const matchesCategory =
+        !this.selectedCategory || item.category === this.selectedCategory;
+      const matchesKeyword =
+        !this.searchKeyword ||
+        item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
+      return matchesLocation && matchesCategory && matchesKeyword;
+    });
   },
+  displayItems() {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    return this.filteredItems.slice(start, end);
+  },
+  totalPages() {
+    return Math.ceil(this.filteredItems.length / this.itemsPerPage);
+  },
+},
+
   methods: {
     async fetchItems() {
       try {
