@@ -184,19 +184,20 @@ export default {
   },
   computed: {
   filteredItems() {
-    // items가 배열이면 그대로, 객체면 Object.values로 변환
-    const itemsArray = Array.isArray(this.items) ? this.items : Object.values(this.items);
-    return itemsArray.filter((item) => {
+  const itemsArray = Array.isArray(this.items) ? this.items : Object.values(this.items);
+  return itemsArray
+    .filter(item => item && item.id && item.name) // 추가된 필터
+    .filter(item => {
       const matchesLocation =
         !this.selectedLocation || item.location === this.selectedLocation;
       const matchesCategory =
         !this.selectedCategory || item.category === this.selectedCategory;
       const matchesKeyword =
-        !this.searchKeyword ||
-        item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
+        !this.searchKeyword || item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
       return matchesLocation && matchesCategory && matchesKeyword;
     });
-  },
+},
+
   displayItems() {
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
@@ -208,32 +209,40 @@ export default {
 },
 
   methods: {
-    async fetchItems() {
-      try {
-        this.items = await fetchLostItems();
-      } catch (error) {
-        console.error(error.message);
-        alert("데이터를 불러오는 중 문제가 발생했습니다.");
-      }
-    },
+   async fetchItems() {
+  try {
+    const rawItems = await fetchLostItems();
+    // id와 name이 모두 존재하는 데이터만 남깁니다.
+    this.items = (Array.isArray(rawItems) ? rawItems : []).filter(
+      item => item && item.id && item.name
+    );
+  } catch (error) {
+    console.error(error.message);
+    alert("데이터를 불러오는 중 문제가 발생했습니다.");
+  }
+},
     goToDetail(id) {
       this.$router.push(`/found-items/${id}`);
     },
     async searchItems() {
-      const params = {
-        startDate: this.startDate,
-        endDate: this.endDate,
-        location: this.selectedLocation,
-        category: this.selectedCategory,
-        keyword: this.searchKeyword,
-      };
-      try {
-        this.items = await searchLostItems(params);
-      } catch (error) {
-        console.error(error.message);
-        alert("검색 중 문제가 발생했습니다.");
-      }
-    },
+  const params = {
+    startDate: this.startDate,
+    endDate: this.endDate,
+    location: this.selectedLocation,
+    category: this.selectedCategory,
+    keyword: this.searchKeyword,
+  };
+  try {
+    const rawItems = await searchLostItems(params);
+    this.items = (Array.isArray(rawItems) ? rawItems : []).filter(
+      item => item && item.id && item.name
+    );
+  } catch (error) {
+    console.error(error.message);
+    alert("검색 중 문제가 발생했습니다.");
+  }
+},
+
   },
   mounted() {
     this.fetchItems();
