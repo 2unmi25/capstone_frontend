@@ -141,7 +141,7 @@ export const addLostItem = async (newLostItem) => {
   formData.append("location", newLostItem.location);
   formData.append("date", newLostItem.date);
 
-  const response = await fetch("https://your-server.com/api/lost-items", {
+  const response = await fetch("http://localhost:8081/api/items/register", {
     method: "POST",
     body: formData,
     credentials: 'include', // ★ 추가 (인증이 필요한 경우)
@@ -153,7 +153,7 @@ export const addLostItem = async (newLostItem) => {
 
 // 게시글 작성
 export const createLostPost = async (postData) => {
-  const response = await fetch("https://your-server.com/api/posts", {
+  const response = await fetch("http://localhost:8081/api/v1/posts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(postData),
@@ -173,7 +173,7 @@ export const fetchLostItemDetails = async (id) => {
 
 // FAQ
 export const fetchFaqs = async () => {
-  const response = await fetch('https://your-server.com/api/faqs');
+  const response = await fetch('http://localhost:8081/api/v1/faqs');
   if (!response.ok) throw new Error('FAQ 데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
