@@ -213,3 +213,45 @@ export const fetchMyLostItems = async () => {
   if (!response.ok) throw new Error('내 분실물 목록을 불러오지 못했습니다.');
   return await response.json(); // List<LostItem>
 };
+
+
+// 이미지 업로드
+export const uploadLostItemImage = async (file) => {
+  const formData = new FormData();
+  formData.append("multipartFiles", file);
+
+  const response = await fetch("http://localhost:8081/api/images/upload", {
+    method: "POST",
+    body: formData,
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error("이미지 업로드 실패");
+  return await response.text(); // 업로드된 이미지 URL(또는 경로)
+};
+
+// 분실물 등록
+export const registerLostItem = async (itemData) => {
+  const response = await fetch("http://localhost:8081/api/items/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(itemData),
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error("분실물 등록 실패");
+  return await response.json();
+};
+
+// 이미지-분실물 연결
+export const registerLostItemImage = async (itemId, imagePath) => {
+  const response = await fetch("http://localhost:8081/api/images/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      itemId,
+      path: imagePath,
+    }),
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error("이미지 정보 등록 실패");
+  return await response.json();
+};
