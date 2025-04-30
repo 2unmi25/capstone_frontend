@@ -226,7 +226,8 @@ export const uploadLostItemImage = async (file) => {
     credentials: 'include',
   });
   if (!response.ok) throw new Error("이미지 업로드 실패");
-  return await response.text(); // 업로드된 이미지 URL(또는 경로)
+  return await response.json(); 
+  
 };
 
 // 분실물 등록
@@ -242,13 +243,13 @@ export const registerLostItem = async (itemData) => {
 };
 
 // 이미지-분실물 연결
-export const registerLostItemImage = async (itemId, imagePath) => {
+export const registerLostItemImage = async (itemId, imagePaths) => {
   const response = await fetch("http://localhost:8081/api/images/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       itemId,
-      path: imagePath,
+      paths: imagePaths,
     }),
     credentials: 'include',
   });
