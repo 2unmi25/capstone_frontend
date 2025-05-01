@@ -104,7 +104,7 @@
           <h2>내가 쓴 글</h2>
           <ul>
             <li v-for="post in myPosts" :key="post.id">
-              {{ post.title }} ({{ post.createdAt }})
+              {{ post.title }}
             </li>
           </ul>
           <p v-if="myPosts.length === 0">작성한 글이 없습니다.</p>
