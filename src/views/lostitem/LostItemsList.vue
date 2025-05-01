@@ -201,7 +201,7 @@ export default {
       }
     },
     goToDetail(id) {
-      this.$router.push(`/found-items/${id}`);
+      this.$router.push(`/lost-items/${id}`);
     },
     async searchItems() {
   const params = {

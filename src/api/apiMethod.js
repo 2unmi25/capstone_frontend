@@ -172,12 +172,20 @@ export const createLostPost = async (postData) => {
 };
 
 
-// 분실물 상세 조회
-export const fetchLostItemDetails = async (id) => {
-  const response = await fetch(`http://localhost:8081/api/v1/items/${id}`);
-  if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
+// 게시글 상세 조회
+export const fetchLostPostById = async (id) => {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/${id}`);
+  if (!response.ok) throw new Error('게시글을 불러오는 데 실패했습니다.');
   return await response.json();
 };
+
+// 아이템 정보 조회
+export const fetchItemById = async (itemId) => {
+  const response = await fetch(`http://localhost:8081/api/items/${itemId}`);
+  if (!response.ok) throw new Error('아이템 정보를 불러오는 데 실패했습니다.');
+  return await response.json();
+};
+
 
 // FAQ
 export const fetchFaqs = async () => {
