@@ -3,7 +3,7 @@ import MainHome from '../views/MainHome.vue';
 import LoginView from '../views/user/LoginView.vue';
 import SignUp from '../views/user/SignUp.vue';
 import FoundItemsList from '../views/founditem/FoundItemsList.vue';
-import FoundItemDetail from '../views/founditem/FoundItemDetail';
+import FoundItemDetail from '../views/founditem/FoundItemDetail.vue';
 import LostItemsList from '../views/lostitem/LostItemsList.vue';
 import LostItemDetail from '../views/lostitem/LostItemDetail.vue';
 import WritePage from '@/views/lostitem/WritePage.vue';
