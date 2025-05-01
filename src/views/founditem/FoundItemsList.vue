@@ -158,7 +158,7 @@ this.items = (result.content || []).filter(
         const filters = {
           startDate: this.startDate,
           endDate: this.endDate,
-          location: this.selectedLocation,
+          place: this.selectedLocation,   
           category: this.selectedCategory,
           keyword: this.searchKeyword,
           page: page - 1,
@@ -187,6 +187,13 @@ this.items = (result.content || []).filter(
     goToDetail(id) {
       this.$router.push(`/found-items/${id}`);
     },
+  },
+   watch: {
+    startDate() { this.currentPage = 1; },
+    endDate() { this.currentPage = 1; },
+    selectedLocation() { this.currentPage = 1; },
+    selectedCategory() { this.currentPage = 1; },
+    searchKeyword() { this.currentPage = 1; }
   },
   mounted() {
     this.fetchItems();
