@@ -130,7 +130,7 @@
           <h2>내 분실물</h2>
           <ul>
             <li v-for="item in myLostItems" :key="item.id">
-              {{ item.name }} ({{ item.date }})
+              {{ item.name }} ({{ item.time }})
             </li>
           </ul>
           <p v-if="myLostItems.length === 0">등록한 분실물이 없습니다.</p>
@@ -172,6 +172,10 @@ export default {
         phone: "",
       },
       showWithdrawModal: false,
+      myPosts: [],
+      myComments: [],
+      myLostItems: [],
+      myInquiries: [],
     };
   },
   methods: {
