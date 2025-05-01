@@ -118,6 +118,16 @@ export const fetchLostItems = async (page = 0, size = 10) => {
   return await response.json();
 };
 
+// 게시글(분실물) 리스트 조회
+export const fetchPosts = async (params = {}) => {
+  const query = new URLSearchParams(params).toString();
+  const response = await fetch(`http://localhost:8081/api/v1/posts?${query}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('게시글을 불러오지 못했습니다.');
+  return await response.json();
+};
+
 // 검색
 export const searchLostItems = async (filters) => {
   const { startDate, endDate, location, category, keyword, page = 0, size = 10 } = filters;
