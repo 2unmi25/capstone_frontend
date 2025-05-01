@@ -1,4 +1,5 @@
 import { createStore } from 'vuex';
+import notifications from './modules/notifications';
 
 export default createStore({
   state: {
@@ -52,6 +53,9 @@ export default createStore({
         // 네트워크 에러 등 무시
       }
     },
-  }
-  
+  },
+  modules: {
+    notifications
+  },
+
 });

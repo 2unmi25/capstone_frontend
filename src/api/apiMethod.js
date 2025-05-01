@@ -109,8 +109,6 @@ export const deleteUser = async (userId) => {
     return await response.json();
   };
   
-
-
   // 분실물 목록 조회
 export const fetchLostItems = async (page = 0, size = 10) => {
   const response = await fetch(`http://localhost:8081/api/items/list/LOST_ITEM?page=${page}&size=${size}`, {
