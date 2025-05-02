@@ -188,11 +188,12 @@ export const fetchItemById = async (itemId) => {
 
 
 // FAQ
-export const fetchFaqs = async () => {
-  const response = await fetch('http://localhost:8081/api/v1/faqs');
+export const fetchFaqs = async (type) => {
+  const response = await fetch(`http://localhost:8081/api/v1/faqs?type=${type}`);
   if (!response.ok) throw new Error('FAQ 데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
+
 
 // 내가 쓴 게시글
 export const fetchMyPosts = async (page = 0, size = 10) => {
@@ -270,5 +271,17 @@ export const registerLostItemImage = async (itemId, imagePaths) => {
     credentials: 'include',
   });
   if (!response.ok) throw new Error("이미지 정보 등록 실패");
+  return await response.json();
+};
+
+// 1대1 문의
+export const submitInquiry = async (payload) => {
+  const response = await fetch('http://localhost:8081/api/v1/inquiries', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error('문의 등록에 실패했습니다.');
   return await response.json();
 };

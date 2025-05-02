@@ -9,7 +9,7 @@ import LostItemDetail from '../views/lostitem/LostItemDetail.vue';
 import WritePage from '@/views/lostitem/WritePage.vue';
 import FrequentlyAsked from '../views/FAQ/FrequentlyAsked.vue';
 import MyPage from '../views/user/MyPage.vue'; 
-
+import OneToOneInquiry from '../views/FAQ/OneToOneInquiry.vue';
 
 
 const routes = [
@@ -23,6 +23,7 @@ const routes = [
   { path: '/write', component: WritePage },
   { path: '/faq', component: FrequentlyAsked },
   { path: '/mypage', component: MyPage },
+  { path: '/qna', component: OneToOneInquiry },
 ];
 
 const router = createRouter({

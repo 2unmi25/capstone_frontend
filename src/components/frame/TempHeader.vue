@@ -32,7 +32,7 @@
       <a @click="$router.push('/lost-items')" class="nav-item">분실물</a>
       <a @click="$router.push('/found-items')" class="nav-item">습득물</a>
       <a @click="$router.push('/faq')" class="nav-item">FAQ</a>
-      <a href="#" class="nav-item">1:1 문의</a>
+      <a @click="$router.push('/qna')" class="nav-item">1:1 문의</a>
     </nav>
     <hr class="divider" />
   </header>
