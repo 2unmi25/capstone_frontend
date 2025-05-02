@@ -17,7 +17,7 @@
         <div class="item-info">
           <div class="item-name">{{ item.name }}</div>
 
-          <div class="item-date">{{ formatDate(item.date) }}</div>
+          <div class="item-date">{{ formatDate(item.time) }}</div>
         </div>
       </div>
 
@@ -75,10 +75,9 @@ export default {
     async fetchLostItems() {
   try {
     const rawItems = await fetchLostItems();
-    // id와 name이 있는 객체만 남김
-    this.lostItems = (Array.isArray(rawItems) ? rawItems : []).filter(
-      item => item && item.id && item.name
-    );
+    // ✅ content 배열을 꺼내서 사용
+    const items = Array.isArray(rawItems.content) ? rawItems.content : [];
+    this.lostItems = items.filter(item => item && item.id && item.name);
   } catch (error) {
     console.error(error.message);
     alert("데이터를 불러오는 중 문제가 발생했습니다.");
@@ -123,7 +122,7 @@ export default {
       const postData = {
         title: this.postTitle,
         content: this.postContent,
-        lostItemId: this.selectedItem.id,
+        itemId: this.selectedItem.id,
       };
       try {
         await createLostPost(postData);

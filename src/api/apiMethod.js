@@ -248,7 +248,7 @@ export const uploadLostItemImage = async (file) => {
 
 // 분실물 등록
 export const registerLostItem = async (itemData) => {
-  const response = await fetch("http://localhost:8081/api/items/register", {
+  const response = await fetch("http://localhost:8081/api/items/lost/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(itemData),

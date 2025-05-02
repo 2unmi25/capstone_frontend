@@ -232,7 +232,7 @@ export default {
   alert("장소를 선택해주세요.");
   return;
 }
-this.form.placeIds = [this.selectedPlaceId];
+
 
             this.form.placeIds = [this.selectedPlaceId];
 
