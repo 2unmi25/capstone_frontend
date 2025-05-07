@@ -10,6 +10,7 @@ import WritePage from '@/views/lostitem/WritePage.vue';
 import FrequentlyAsked from '../views/FAQ/FrequentlyAsked.vue';
 import MyPage from '../views/user/MyPage.vue'; 
 import OneToOneInquiry from '../views/FAQ/OneToOneInquiry.vue';
+import QnaDetail from '../views/FAQ/InquiryDetail.vue'
 
 
 const routes = [
@@ -24,6 +25,7 @@ const routes = [
   { path: '/faq', component: FrequentlyAsked },
   { path: '/mypage', component: MyPage },
   { path: '/qna', component: OneToOneInquiry },
+  { path: '/qna/:id', component: QnaDetail },
 ];
 
 const router = createRouter({

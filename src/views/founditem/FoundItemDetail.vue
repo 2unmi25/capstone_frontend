@@ -8,7 +8,7 @@
       </div>
       <div class="detail-content">
         <div class="item-image-container">
-          <img :src="getImageUrl(item.image)" alt="습득물 이미지" class="item-image" />
+          <img :src="getImageUrl(item.imageUrl)" alt="습득물 이미지" class="item-image" />
         </div>
         <div class="item-info-container">
           <h2>{{ item.name }}</h2>

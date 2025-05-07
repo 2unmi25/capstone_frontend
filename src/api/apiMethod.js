@@ -285,3 +285,19 @@ export const submitInquiry = async (payload) => {
   if (!response.ok) throw new Error('문의 등록에 실패했습니다.');
   return await response.json();
 };
+
+//1대1문의 상세
+export const fetchQnaDetail = async (id) => {
+  const response = await fetch(`http://localhost:8081/api/qna/${id}`, {
+    credentials: 'include'
+  });
+  if (!response.ok) throw new Error('문의 상세 조회 실패');
+  return await response.json();
+};
+
+export const fetchCurrentUser = async () => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/me`, {
+    credentials: 'include'
+  });
+  return response.json();
+};

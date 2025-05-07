@@ -15,6 +15,8 @@
             v-for="item in visibleItems"
             :key="item.id"
             class="slide"
+             @click="$router.push(`/found-items/${item.id}`)"
+              style="cursor: pointer;"
           >
             <img
               :src="item.imageUrl || 'https://via.placeholder.com/200x150?text=No+Image'"
