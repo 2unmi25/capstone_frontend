@@ -4,7 +4,7 @@
     <div v-else>
       <div class="item-header">
         <h1>{{ item.name }}</h1>
-        <div class="item-date">{{ formatDate(item.date) }}</div>
+        <div class="item-date">{{ formatDate(item.time) }}</div>
       </div>
       <div class="detail-content">
         <div class="item-image-container">
@@ -14,11 +14,11 @@
           <h2>{{ item.name }}</h2>
           <div class="info-row">
             <div class="info-label">습득 위치</div>
-            <div class="info-value">{{ item.location }}</div>
+            <div class="info-value">{{ item.places }}</div>
           </div>
           <div class="info-row">
             <div class="info-label">습득 시간</div>
-            <div class="info-value">{{ formatDetailDate(item.date) }}</div>
+            <div class="info-value">{{ formatDetailDate(item.time) }}</div>
           </div>
           <div class="info-row feature-row">
             <div class="info-label">습득물 특징</div>

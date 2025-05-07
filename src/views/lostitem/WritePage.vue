@@ -12,7 +12,7 @@
         :class="{ selected: selectedItem && selectedItem.id === item.id }"
         class="lost-item"
       >
-        <img :src="item.image" alt="분실물 이미지" class="item-image" />
+        <img :src="item.imageUrl" alt="분실물 이미지" class="item-image" />
 
         <div class="item-info">
           <div class="item-name">{{ item.name }}</div>

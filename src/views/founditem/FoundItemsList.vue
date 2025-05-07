@@ -74,7 +74,7 @@
           >
             <td class="item-number">{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
             <td class="item-image">
-              <img :src="item.image" alt="습득물 이미지" />
+              <img :src="item.imageUrl" alt="습득물 이미지" />
             </td>
             <td class="item-name">{{ item.name }}</td>
             <td class="item-date">{{ item.date }}</td>
@@ -93,7 +93,7 @@
           @click="goToDetail(item.id)"
         >
           <div class="item-image-container">
-            <img :src="item.image" alt="습득물 이미지" class="grid-image" />
+            <img :src="item.imageUrl" alt="습득물 이미지" class="grid-image" />
           </div>
           <div class="item-info">
             <div class="item-date">{{ item.date }}</div>
