@@ -287,17 +287,10 @@ export const submitInquiry = async (payload) => {
 };
 
 //1대1문의 상세
-export const fetchQnaDetail = async (id) => {
-  const response = await fetch(`http://localhost:8081/api/qna/${id}`, {
+export const fetchQnaDetail = async () => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries`, {
     credentials: 'include'
   });
   if (!response.ok) throw new Error('문의 상세 조회 실패');
   return await response.json();
-};
-
-export const fetchCurrentUser = async () => {
-  const response = await fetch(`http://localhost:8081/api/v1/users/me`, {
-    credentials: 'include'
-  });
-  return response.json();
 };

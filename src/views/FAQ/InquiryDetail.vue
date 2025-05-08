@@ -13,14 +13,6 @@
       <div class="question-section">
         <h3>문의 내용</h3>
         <pre>{{ inquiry.content }}</pre>
-        <div v-if="inquiry.attachments.length" class="attachments">
-          <h4>첨부파일</h4>
-          <ul>
-            <li v-for="file in inquiry.attachments" :key="file.id">
-              <a :href="file.url" target="_blank">{{ file.originalName }}</a>
-            </li>
-          </ul>
-        </div>
       </div>
 
       <div class="answer-section" v-if="inquiry.answer">
@@ -35,13 +27,13 @@
 
     <div class="action-buttons">
       <button class="btn-list" @click="$router.push('/mypage')">목록으로</button>
-      <button class="btn-edit" @click="editInquiry" v-if="isOwner">수정하기</button>
+      <button class="btn-edit" @click="editInquiry" v-if="inquiry.isOwner">수정하기</button>
     </div>
   </div>
 </template>
 
 <script>
-import { fetchQnaDetail, fetchCurrentUser } from '@/api/apiMethod';
+import { fetchQnaDetail } from '@/api/apiMethod';
 import { formatDate } from '@/utils/utils';
 
 export default {
@@ -54,27 +46,16 @@ export default {
         createdAt: '',
         answeredAt: null,
         answer: '',
-        attachments: [],
         userName: '',
-        userId: null
-      },
-      currentUser: null
-    }
-  },
-  computed: {
-    isOwner() {
-      return this.currentUser?.id === this.inquiry.userId;
+        userId: null,
+        // attachments: [] // 삭제!
+      }
     }
   },
   async created() {
     try {
-      const [inquiryRes, userRes] = await Promise.all([
-        fetchQnaDetail(this.id),
-        fetchCurrentUser() // 사용자 정보 가져오는 API
-      ]);
-      
+      const inquiryRes = await fetchQnaDetail(this.id);
       this.inquiry = inquiryRes;
-      this.currentUser = userRes;
     } catch (error) {
       console.error('Error:', error);
       alert('문의 내용을 불러오는 데 실패했습니다.');
@@ -90,6 +71,7 @@ export default {
 </script>
 
 <style scoped>
+/* 스타일은 그대로 두셔도 됩니다 */
 .qna-detail-container {
   max-width: 800px;
   margin: 2rem auto;
@@ -128,19 +110,6 @@ pre {
   padding: 1rem;
   border-radius: 4px;
   border: 1px solid #eee;
-}
-
-.attachments {
-  margin-top: 1rem;
-}
-
-.attachments a {
-  color: #b22222;
-  text-decoration: none;
-}
-
-.attachments a:hover {
-  text-decoration: underline;
 }
 
 .answer-section {
