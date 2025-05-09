@@ -11,6 +11,7 @@ import FrequentlyAsked from '../views/FAQ/FrequentlyAsked.vue';
 import MyPage from '../views/user/MyPage.vue'; 
 import OneToOneInquiry from '../views/FAQ/OneToOneInquiry.vue';
 import QnaDetail from '../views/FAQ/InquiryDetail.vue'
+import EditLostPost from '../views/lostitem/EditLostPost.vue';
 
 
 const routes = [
@@ -26,6 +27,7 @@ const routes = [
   { path: '/mypage', component: MyPage },
   { path: '/qna', component: OneToOneInquiry },
   { path: '/qna/:id', component: QnaDetail },
+  { path: '/lost-items/:id/edit', component: EditLostPost },
 ];
 
 const router = createRouter({

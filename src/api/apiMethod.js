@@ -294,3 +294,47 @@ export const fetchQnaDetail = async () => {
   if (!response.ok) throw new Error('문의 상세 조회 실패');
   return await response.json();
 };
+
+// 포스트 삭제
+export async function deleteLostPostById(id) {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('삭제에 실패했습니다.');
+  if (response.status === 204) return;
+  return await response.json();
+}
+
+//포스트 수정
+export async function updateLostPost(id, data) {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/update/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(data)
+  });
+  if (!response.ok) throw new Error('수정에 실패했습니다.');
+  return await response.json();
+}
+
+// 댓글 목록 조회
+export async function fetchCommentsByPostId(postId) {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/${postId}/comments`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('댓글 불러오기 실패');
+  return await response.json();
+}
+
+// 댓글 등록
+export async function addCommentToPost(comment) {
+  const response = await fetch(`http://localhost:8081/api/v1/posts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(comment),
+  });
+  if (!response.ok) throw new Error('댓글 등록 실패');
+  return await response.json();
+}
