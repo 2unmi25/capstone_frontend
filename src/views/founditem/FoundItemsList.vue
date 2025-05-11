@@ -154,29 +154,26 @@ this.items = (result.content || []).filter(
       }
     },
     async searchItems(page = 1) {
-      try {
-        const filters = {
-          startDate: this.startDate,
-          endDate: this.endDate,
-          place: this.selectedLocation,   
-          category: this.selectedCategory,
-          keyword: this.searchKeyword,
-          page: page - 1,
-          size: this.itemsPerPage,
-        };
-        const result = await searchFoundItems(filters);
-this.items = (result.content || []).filter(
-  item => item && item.id && item.name
-);
+  const filters = {
+    startDate: this.startDate,
+    endDate: this.endDate,
+    location: this.selectedLocation, // 백엔드 파라미터명에 맞게!
+    category: this.selectedCategory,
+    keyword: this.searchKeyword,
+    page: page - 1,
+    size: this.itemsPerPage,
+  };
+  console.log('필터 파라미터:', filters);
+  const result = await searchFoundItems(filters);
+  this.items = (result.content || []).filter(
+    item => item && item.id && item.name
+  );
+  this.totalPages = result.totalPages || 1;
+  this.totalElements = result.totalElements || 0;
+  this.currentPage = (result.number || 0) + 1;
+  this.lastSearch = { ...filters };
+},
 
-        this.totalPages = result.totalPages || 1;
-        this.totalElements = result.totalElements || 0;
-        this.currentPage = (result.number || 0) + 1;
-        this.lastSearch = { ...filters };
-      } catch (error) {
-        alert('검색 중 문제가 발생했습니다.');
-      }
-    },
     handlePageChange(page) {
       if (this.lastSearch) {
         this.searchItems(page);
