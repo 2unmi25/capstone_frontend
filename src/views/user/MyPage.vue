@@ -130,12 +130,14 @@
         <div class="form-container">
           <h2>내 분실물</h2>
           <ul>
-            <li v-for="item in myLostItems" :key="item.id">
+            <li v-for="item in myLostItems" :key="item.id" @click="$router.push(`/mylost-items/${item.id}`)"
+  style="cursor:pointer">
               {{ item.name }} ({{ item.time }})
             </li>
           </ul>
           <p v-if="myLostItems.length === 0">등록한 분실물이 없습니다.</p>
         </div>
+       
       </section>
 
       <!-- 내가 문의한 내역 -->

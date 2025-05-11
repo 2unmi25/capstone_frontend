@@ -213,14 +213,6 @@ export const fetchMyComments = async (page = 0, size = 10) => {
   return await response.json(); // Page<CommentResponse>
 };
 
-//내가 문의한 내역
-export const fetchMyInquiries = async (page = 0, size = 10) => {
-  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries?page=${page}&size=${size}`, {
-    credentials: 'include',
-  });
-  if (!response.ok) throw new Error('내 문의 내역을 불러오지 못했습니다.');
-  return await response.json(); // Page<InquiryResponse>
-};
 
 //내 분실물
 export const fetchMyLostItems = async () => {
@@ -231,6 +223,14 @@ export const fetchMyLostItems = async () => {
   return await response.json(); // List<LostItem>
 };
 
+//내가 문의한 내역
+export const fetchMyInquiries = async (page = 0, size = 10) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries?page=${page}&size=${size}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내 문의 내역을 불러오지 못했습니다.');
+  return await response.json(); // Page<InquiryResponse>
+};
 
 // 이미지 업로드
 export const uploadLostItemImage = async (file) => {
@@ -295,6 +295,7 @@ export const fetchQnaDetail = async () => {
   return await response.json();
 };
 
+
 // 포스트 삭제
 export async function deleteLostPostById(id) {
   const response = await fetch(`http://localhost:8081/api/v1/posts/${id}`, {
@@ -329,7 +330,7 @@ export async function fetchCommentsByPostId(postId) {
 
 // 댓글 등록
 export async function addCommentToPost(comment) {
-  const response = await fetch(`http://localhost:8081/api/v1/posts`, {
+  const response = await fetch(`http://localhost:8081/api/v1/comments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -338,3 +339,12 @@ export async function addCommentToPost(comment) {
   if (!response.ok) throw new Error('댓글 등록 실패');
   return await response.json();
 }
+
+// 내 분실물 상세 조회 
+export const fetchMyLostItemDetails = async (id) => {
+  const response = await fetch(`http://localhost:8081/api/items/${id}`, {
+    credentials: 'include', 
+  });
+  if (!response.ok) throw new Error('내 분실물 상세 정보를 불러오지 못했습니다.');
+  return await response.json();
+};
