@@ -97,18 +97,27 @@ export const deleteUser = async (userId) => {
     return await response.json();
   };
   
-  export const searchFoundItems = async (filters) => {
-    const { startDate, endDate, location, category, keyword, page = 0, size = 10 } = filters;
-    const params = new URLSearchParams({
-      startDate, endDate, place: location, category, keyword, page, size
-    });
-    const response = await fetch(`http://localhost:8081/api/items/list/FOUND_ITEM?${params.toString()}`, {
-      credentials: 'include',
-    });
-    if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
-    return await response.json();
-  };
-  
+//분실물 리스트 필터
+export const searchFoundItems = async (filters) => {
+  const { startDate, endDate, place, category, keyword, page = 0, size = 10 } = filters;
+  const params = new URLSearchParams();
+
+  // 값이 있을 때만 파라미터 추가 (빈 값은 전송 X)
+  if (startDate) params.append("startDate", startDate);
+  if (endDate) params.append("endDate", endDate);
+  if (place) params.append("place", place);
+  if (category) params.append("category", category);
+  if (keyword) params.append("keyword", keyword);
+  params.append("page", page);
+  params.append("size", size);
+
+  const response = await fetch(`http://localhost:8081/api/items/list/FOUND_ITEM?${params.toString()}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
+  return await response.json();
+};
+
   // 분실물 목록 조회
 export const fetchLostItems = async (page = 0, size = 10) => {
   const response = await fetch(`http://localhost:8081/api/items/list/LOST_ITEM?page=${page}&size=${size}`, {
@@ -348,3 +357,4 @@ export const fetchMyLostItemDetails = async (id) => {
   if (!response.ok) throw new Error('내 분실물 상세 정보를 불러오지 못했습니다.');
   return await response.json();
 };
+
