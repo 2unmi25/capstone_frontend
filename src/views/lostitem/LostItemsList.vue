@@ -92,7 +92,7 @@
               <img :src="post.imagePath" alt="습득물 이미지" />
             </td>
             <td class="item-name">{{ post.title }}</td>
-            <td class="item-date">{{ post.createdAt }}</td>
+            <td class="item-date">{{ formatDate(post.createdAt) }}</td>
           </tr>
         </tbody>
       </table>
@@ -112,7 +112,7 @@
           </div>
           <div class="item-info">
             <div class="item-date">{{ post.title }}</div>
-            <div class="item-name">{{ post.createdAt }}</div>
+            <div class="item-name">{{ formatDate(post.createdAt) }}</div>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@
 </template>
 
 <script>
-import { fetchPosts, searchLostItems } from '@/api/apiMethod';
+import { fetchPosts } from '@/api/apiMethod'; // 게시글 조회 API 사용
 
 export default {
   data() {
@@ -148,42 +148,44 @@ export default {
       selectedCategory: "",
       searchKeyword: "",
       posts: [],
+      totalElements: 0,
     };
   },
   computed: {
-  filteredPosts() {
-  const postsArray = Array.isArray(this.posts) 
-    ? this.posts 
-    : this.posts 
-      ? Object.values(this.posts) 
-      : [];
-  return (postsArray || [])
-    .filter(post => post?.id) 
-    .filter(post => {
-      // post.title, post.category 등 실제 필드명으로 비교
-      const matchesKeyword =
-        !this.searchKeyword ||
-        (post.title?.toLowerCase()?.includes(this.searchKeyword.toLowerCase()) ?? false);
-      // 실제로 location, category 등 필드가 있으면 비교, 없으면 true
-      return matchesKeyword;
-    });
-},
-
-
-
-
-  displayItems() {
-    const start = (this.currentPage - 1) * this.itemsPerPage;
-    const end = start + this.itemsPerPage;
-    return (this.filteredPosts || []).slice(start, end); // ✅ filteredPosts 사용
+    filteredPosts() {
+      return (this.posts || []).filter(post => {
+        const matchesKeyword = 
+          !this.searchKeyword ||
+          (post.title?.toLowerCase()?.includes(this.searchKeyword.toLowerCase()) ?? false);
+        const matchesLocation = 
+          !this.selectedLocation || post.location === this.selectedLocation;
+        const matchesCategory = 
+          !this.selectedCategory || post.category === this.selectedCategory;
+        const matchesStartDate = 
+          !this.startDate || new Date(post.createdAt) >= new Date(this.startDate);
+        const matchesEndDate = 
+          !this.endDate || new Date(post.createdAt) <= new Date(this.endDate);
+        return (
+          matchesKeyword &&
+          matchesLocation &&
+          matchesCategory &&
+          matchesStartDate &&
+          matchesEndDate
+        );
+      });
+    },
+    displayItems() {
+      const start = (this.currentPage - 1) * this.itemsPerPage;
+      const end = start + this.itemsPerPage;
+      return this.filteredPosts.slice(start, end);
+    },
+    totalPages() {
+      return Math.ceil(this.filteredPosts.length / this.itemsPerPage);
+    }
   },
-  totalPages() {
-    return Math.ceil((this.filteredPosts?.length || 0) / this.itemsPerPage);
-  },
-},
-
   methods: {
-  async fetchPostsList() {
+    // 서버에서 필터링된 데이터 가져오기
+    async fetchPostsList() {
       try {
         const params = {
           startDate: this.startDate,
@@ -191,37 +193,33 @@ export default {
           location: this.selectedLocation,
           category: this.selectedCategory,
           keyword: this.searchKeyword,
+          page: this.currentPage - 1,
+          size: this.itemsPerPage,
         };
-        const rawPosts = await fetchPosts(params);
-        // id와 item이 모두 존재하는 게시글만 남깁니다.
-       this.posts = Array.isArray(rawPosts.content) ? rawPosts.content : [];
+        const response = await fetchPosts(params);
+        this.posts = response.content || [];
+        this.totalElements = response.totalElements || 0;
+        this.totalPages = response.totalPages || 1;
       } catch (error) {
-        console.error(error.message);
         alert("게시글 데이터를 불러오는 중 문제가 발생했습니다.");
       }
+    },
+    // 검색 버튼 클릭 핸들러
+    async searchItems() {
+      this.currentPage = 1;
+      await this.fetchPostsList();
+    },
+    // 페이지 변경 핸들러
+    handlePageChange(page) {
+      this.currentPage = page;
+      this.fetchPostsList();
     },
     goToDetail(id) {
       this.$router.push(`/lost-items/${id}`);
     },
-    async searchItems() {
-  const params = {
-    startDate: this.startDate,
-    endDate: this.endDate,
-    location: this.selectedLocation,
-    category: this.selectedCategory,
-    keyword: this.searchKeyword,
-  };
-  try {
-    const rawItems = await searchLostItems(params);
-    this.items = (Array.isArray(rawItems) ? rawItems : []).filter(
-      item => item && item.id && item.name
-    );
-  } catch (error) {
-    console.error(error.message);
-    alert("검색 중 문제가 발생했습니다.");
-  }
-},
-
+    formatDate(dateString) {
+    return dateString ? dateString.slice(0, 10) : '';
+  },
   },
   mounted() {
     this.fetchPostsList();
