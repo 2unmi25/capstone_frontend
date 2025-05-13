@@ -2,7 +2,7 @@
   <header class="Tempheader">
     <div class="header-content">
       <div class="left-section">
-        <img src="@/assets/logo.png" alt="Logo" class="logo" @click="$router.push('/')" />
+        <img src="@/assets/finder.png" alt="Logo" class="logo" @click="$router.push('/')" />
         <input type="text" placeholder="검색어를 입력하세요" class="search-bar" />
       </div>
       <div class="right-section">
