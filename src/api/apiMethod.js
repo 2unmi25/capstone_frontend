@@ -97,7 +97,7 @@ export const deleteUser = async (userId) => {
     return await response.json();
   };
   
-//분실물 리스트 필터
+
 export const searchFoundItems = async (filters) => {
   const { startDate, endDate, place, category, keyword, page = 0, size = 10 } = filters;
   const params = new URLSearchParams();
@@ -129,13 +129,23 @@ export const fetchLostItems = async (page = 0, size = 10) => {
 
 // 게시글(분실물) 리스트 조회
 export const fetchPosts = async (params = {}) => {
+  const hasSearch =
+    params.categoryId ||
+    params.placeId ||
+    params.keyword ||
+    params.startDate ||
+    params.endDate;
+  const baseUrl = hasSearch
+    ? 'http://localhost:8081/api/v1/posts/search'
+    : 'http://localhost:8081/api/v1/posts';
   const query = new URLSearchParams(params).toString();
-  const response = await fetch(`http://localhost:8081/api/v1/posts?${query}`, {
+  const response = await fetch(`${baseUrl}?${query}`, {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('게시글을 불러오지 못했습니다.');
   return await response.json();
 };
+
 
 // 검색
 export const searchLostItems = async (filters) => {
@@ -358,3 +368,16 @@ export const fetchMyLostItemDetails = async (id) => {
   return await response.json();
 };
 
+// 장소 목록
+export const fetchPlaces = async () => {
+  const response = await fetch('http://localhost:8081/api/places');
+  if (!response.ok) throw new Error('장소 목록 불러오기 실패');
+  return response.json();
+};
+
+// 카테고리 목록
+export const fetchCategories = async () => {
+  const response = await fetch('http://localhost:8081/api/categories');
+  if (!response.ok) throw new Error('카테고리 목록 불러오기 실패');
+  return response.json();
+};

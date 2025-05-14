@@ -24,18 +24,26 @@
           <div class="filter-label">위치</div>
           <select v-model="selectedLocation" class="filter-location">
             <option value="">선택</option>
-            <option value="충무관">충무관</option>
-            <option value="광개토관">광개토관</option>
-            <option value="학술정보원">학술정보원</option>
+            <option
+              v-for="place in places"
+              :key="place.id"
+              :value="place.id"
+            >
+              {{ place.name }}
+            </option>
           </select>
         </div>
         <div class="filter-group">
           <div class="filter-label">카테고리</div>
           <select v-model="selectedCategory" class="filter-category">
             <option value="">선택</option>
-            <option value="지갑">지갑</option>
-            <option value="귀중품">귀중품</option>
-            <option value="화장품">화장품</option>
+            <option
+              v-for="category in categories"
+              :key="category.id"
+              :value="category.id"
+            >
+              {{ category.name }}
+            </option>
           </select>
         </div>
       </div>
@@ -123,18 +131,17 @@
       <button
         v-for="page in totalPages"
         :key="page"
-        @click="currentPage = page"
+        @click="handlePageChange(page)"
         :class="{ active: currentPage === page }"
       >
         {{ page }}
       </button>
-      <button v-if="totalPages > 5" class="next-page">></button>
     </div>
   </div>
 </template>
 
 <script>
-import { fetchPosts } from '@/api/apiMethod'; // 게시글 조회 API 사용
+import { fetchPosts, fetchPlaces, fetchCategories } from '@/api/apiMethod';
 
 export default {
   data() {
@@ -144,89 +151,102 @@ export default {
       itemsPerPage: 10,
       startDate: "",
       endDate: "",
-      selectedLocation: "",
-      selectedCategory: "",
+      selectedLocation: "",  // ID (Long) 또는 "" (전체)
+      selectedCategory: "",  // ID (Long) 또는 "" (전체)
       searchKeyword: "",
       posts: [],
+      places: [],
+      categories: [],
       totalElements: 0,
+      totalPages: 1,
+      lastSearchParams: {}
     };
   },
+  watch: {
+  selectedCategory(newVal) {
+    console.log('드롭다운에서 선택된 값:', newVal);
+  }
+},
   computed: {
-    filteredPosts() {
-      return (this.posts || []).filter(post => {
-        const matchesKeyword = 
-          !this.searchKeyword ||
-          (post.title?.toLowerCase()?.includes(this.searchKeyword.toLowerCase()) ?? false);
-        const matchesLocation = 
-          !this.selectedLocation || post.location === this.selectedLocation;
-        const matchesCategory = 
-          !this.selectedCategory || post.category === this.selectedCategory;
-        const matchesStartDate = 
-          !this.startDate || new Date(post.createdAt) >= new Date(this.startDate);
-        const matchesEndDate = 
-          !this.endDate || new Date(post.createdAt) <= new Date(this.endDate);
-        return (
-          matchesKeyword &&
-          matchesLocation &&
-          matchesCategory &&
-          matchesStartDate &&
-          matchesEndDate
-        );
-      });
-    },
     displayItems() {
-      const start = (this.currentPage - 1) * this.itemsPerPage;
-      const end = start + this.itemsPerPage;
-      return this.filteredPosts.slice(start, end);
-    },
-    totalPages() {
-      return Math.ceil(this.filteredPosts.length / this.itemsPerPage);
+      return this.posts;
     }
   },
   methods: {
-    // 서버에서 필터링된 데이터 가져오기
-    async fetchPostsList() {
+    async fetchInitialData() {
       try {
-        const params = {
-          startDate: this.startDate,
-          endDate: this.endDate,
-          location: this.selectedLocation,
-          category: this.selectedCategory,
-          keyword: this.searchKeyword,
-          page: this.currentPage - 1,
-          size: this.itemsPerPage,
-        };
-        const response = await fetchPosts(params);
-        this.posts = response.content || [];
-        this.totalElements = response.totalElements || 0;
-        this.totalPages = response.totalPages || 1;
+        [this.places, this.categories] = await Promise.all([
+          fetchPlaces(),
+          fetchCategories()
+        ]);
       } catch (error) {
-        alert("게시글 데이터를 불러오는 중 문제가 발생했습니다.");
+        alert('필수 데이터를 불러오지 못했습니다.');
       }
     },
-    // 검색 버튼 클릭 핸들러
+
+    async fetchPostsList(params = {}) {
+      try {
+        // null, undefined, 빈 문자열 파라미터 제거
+        const filteredParams = {};
+        Object.entries({
+          page: this.currentPage - 1,
+          size: this.itemsPerPage,
+          placeId: this.selectedLocation,
+          categoryId: this.selectedCategory,
+          keyword: this.searchKeyword,
+          startDate: this.startDate,
+          endDate: this.endDate,
+          ...params
+        }).forEach(([key, value]) => {
+          if (value !== null && value !== undefined && value !== "") {
+            filteredParams[key] = value;
+          }
+        });
+
+        const response = await fetchPosts(filteredParams);
+        this.posts = response.content || [];
+        this.totalPages = response.totalPages || 1;
+        this.totalElements = response.totalElements || 0;
+      } catch (error) {
+        alert(error.message);
+      }
+      console.log('fetchPosts params:', params); // 전체 파라미터 확인
+  console.log('categoryId:', params.categoryId); // categoryId만 따로 확인
+   console.log('categoryId:', this.selectedCategory); // categoryId만 따로 확인
+    },
+
     async searchItems() {
-      this.currentPage = 1;
-      await this.fetchPostsList();
-    },
-    // 페이지 변경 핸들러
-    handlePageChange(page) {
+  console.log('검색 시 선택된 카테고리:', this.selectedCategory); // 추가
+  this.currentPage = 1;
+  this.lastSearchParams = {
+    placeId: this.selectedLocation,
+    categoryId: this.selectedCategory,
+    keyword: this.searchKeyword,
+    startDate: this.startDate,
+    endDate: this.endDate
+  };
+  await this.fetchPostsList(this.lastSearchParams);
+},
+
+    async handlePageChange(page) {
       this.currentPage = page;
-      this.fetchPostsList();
+      await this.fetchPostsList(this.lastSearchParams);
     },
-    goToDetail(id) {
-      this.$router.push(`/lost-items/${id}`);
-    },
+
     formatDate(dateString) {
-    return dateString ? dateString.slice(0, 10) : '';
+      return dateString ? dateString.slice(0, 10) : '';
+    },
+
+    goToDetail(postId) {
+      this.$router.push(`/lost-items/${postId}`);
+    }
   },
-  },
-  mounted() {
+  async mounted() {
+    await this.fetchInitialData();
     this.fetchPostsList();
-  },
+  }
 };
 </script>
-
 
 <style scoped>
 .found-items-container {
