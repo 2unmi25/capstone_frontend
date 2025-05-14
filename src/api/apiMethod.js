@@ -339,10 +339,13 @@ export async function updateLostPost(id, data) {
 }
 
 // 댓글 목록 조회
-export async function fetchCommentsByPostId(postId) {
-  const response = await fetch(`http://localhost:8081/api/v1/posts/${postId}/comments`, {
-    credentials: 'include',
-  });
+export async function fetchCommentsByPostId(postId, page = 0, size = 10) {
+  const response = await fetch(
+    `http://localhost:8081/api/v1/posts/${postId}/comments?page=${page}&size=${size}`,
+    {
+      credentials: 'include',
+    }
+  );
   if (!response.ok) throw new Error('댓글 불러오기 실패');
   return await response.json();
 }
