@@ -162,11 +162,7 @@ export default {
       lastSearchParams: {}
     };
   },
-  watch: {
-  selectedCategory(newVal) {
-    console.log('드롭다운에서 선택된 값:', newVal);
-  }
-},
+
   computed: {
     displayItems() {
       return this.posts;
@@ -210,13 +206,9 @@ export default {
       } catch (error) {
         alert(error.message);
       }
-      console.log('fetchPosts params:', params); // 전체 파라미터 확인
-  console.log('categoryId:', params.categoryId); // categoryId만 따로 확인
-   console.log('categoryId:', this.selectedCategory); // categoryId만 따로 확인
     },
 
     async searchItems() {
-  console.log('검색 시 선택된 카테고리:', this.selectedCategory); // 추가
   this.currentPage = 1;
   this.lastSearchParams = {
     placeId: this.selectedLocation,
