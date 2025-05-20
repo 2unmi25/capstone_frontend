@@ -213,3 +213,71 @@ export const fetchMyLostItems = async () => {
   if (!response.ok) throw new Error('내 분실물 목록을 불러오지 못했습니다.');
   return await response.json(); // List<LostItem>
 };
+
+
+// 관리자 - 유저
+export const getUserList = async () => {
+    const response = await fetch('http://localhost:8081/api/v1/users', {
+        method: "GET",
+        credentials: 'include',
+    });
+    if (!response.ok) throw new Error('회원 목록 조회에 실패했습니다.');
+    const data = await response.json();
+    return data;
+}
+
+// 관리자 - FAQ
+export const getFAQListByType = async (type) => {
+    const response = await fetch(`http://localhost:8081/api/v1/faqs?type=${type}`, {
+        method: "GET",
+        credentials: 'include',
+    });
+    if (!response.ok) throw new Error('FAQ 목록 조회에 실패했습니다.');
+    return await response.json();
+};
+
+export const deleteFAQById = async (id) => {
+    const response = await fetch(`http://localhost:8081/api/v1/faqs/${id}`, {
+        method: "DELETE",
+        credentials: 'include',
+    });
+    if (!response.ok) throw new Error('FAQ 삭제에 실패했습니다.');
+};
+
+export const createFAQEntry = async (faq) => {
+    const response = await fetch("http://localhost:8081/api/v1/faqs", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: 'include',
+        body: JSON.stringify(faq),
+    });
+    if (!response.ok) throw new Error('FAQ 생성에 실패했습니다.');
+    return await response.json();
+};
+
+// 관리자 - 위치
+const PLACE_URL = 'http://localhost:8081/api/places';
+
+export const getAllPlaces = async () => {
+  const res = await fetch(`${PLACE_URL}`);
+  if (!res.ok) throw new Error('장소 목록 조회 실패');
+  return await res.json();
+};
+
+export const deletePlace = async (id) => {
+  const res = await fetch(`${PLACE_URL}/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('장소 삭제 실패');
+  return;
+};
+
+export const registerPlace = async (place) => {
+  const res = await fetch(`${PLACE_URL}/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(place),
+  });
+  if (!res.ok) throw new Error('장소 등록 실패');
+  return await res.json();
+};

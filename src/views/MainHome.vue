@@ -1,8 +1,10 @@
 <template>
   <div class="main-home">
     <!-- 지도 영역 -->
-    <div class="map-section">
-      <p>지도</p>
+    <div class="map-section" ref="mapContainer">
+      <template v-if="!mapLoaded">
+        <p>지도를 불러오는 중...</p>
+      </template>
     </div>
 
     <!-- 슬라이더 영역 -->
@@ -21,9 +23,39 @@
   </div>
 </template>
 
+/* global kakao */
 <script>
 export default {
   name: 'MainHome',
+  data() {
+    return {
+      mapLoaded: false,
+    };
+  },
+  mounted() {
+    if (typeof kakao === 'undefined') {
+      const script = document.createElement('script');
+      script.onload = () => {
+        window.kakao.maps.load(() => this.initMap());
+      };
+      script.src =
+        '//dapi.kakao.com/v2/maps/sdk.js?appkey=f03d4dc640efd3c4a33e619107faa935&autoload=false';
+      document.head.appendChild(script);
+    } else {
+      window.kakao.maps.load(() => this.initMap());
+    }
+  },
+  methods: {
+    initMap() {
+      const container = this.$refs.mapContainer;
+      const options = {
+        center: new kakao.maps.LatLng(37.5509, 127.0746), // 세종대학교
+        level: 2,
+      };
+      new kakao.maps.Map(container, options);
+      this.mapLoaded = true;
+    },
+  },
 };
 </script>
 
@@ -34,11 +66,13 @@ export default {
 
 .map-section {
   background-color: #e0e0e0;
-  height: 300px;
+  height: 400px;
+  width: 80%;
   display: flex;
   justify-content: center;
   align-items: center;
   margin-bottom: 20px;
+  position: relative;
 }
 
 .slider-section {

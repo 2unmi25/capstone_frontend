@@ -8,7 +8,8 @@ import LostItemsList from '../views/lostitem/LostItemsList.vue';
 import LostItemDetail from '../views/lostitem/LostItemDetail.vue';
 import WritePage from '@/views/lostitem/WritePage.vue';
 import FrequentlyAsked from '../views/FAQ/FrequentlyAsked.vue';
-import MyPage from '../views/user/MyPage.vue'; 
+import MyPage from '../views/user/MyPage.vue';
+import AdminPage from '../views/admin/AdminPage.vue';
 
 
 
@@ -23,6 +24,7 @@ const routes = [
   { path: '/write', component: WritePage },
   { path: '/faq', component: FrequentlyAsked },
   { path: '/mypage', component: MyPage },
+  {path: '/admin', component: AdminPage},
 ];
 
 const router = createRouter({
