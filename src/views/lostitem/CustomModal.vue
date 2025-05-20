@@ -1,237 +1,344 @@
 <template>
-  <div v-if="isVisible" class="modal-backdrop">
-    <div class="modal-container">
-      <!-- 헤더 -->
-      <header class="modal-header">
-        <h2>분실물 추가하기</h2>
-        <button @click="$emit('close')" class="close-button">X</button>
-      </header>
+    <div v-if="isVisible" class="modal-backdrop">
+    
+        <div class="modal-container">
+    
+            <!-- 헤더 -->
+    
+            <header class="modal-header">
+    
+                <h2>분실물 추가하기</h2>
+    
+                <button @click="closeModal" class="close-button">X</button>
+    
+            </header>
+    
+    
+    
+            <!-- Step 1: 이미지 업로드 -->
+    
+            <section v-if="currentStep === 1" class="modal-body">
+    
+                <div class="form-group">
+    
+                    <label>분실물 사진 업로드</label>
+    
+                    <input type="file" @change="handleFileUpload" />
+    
+                    <button @click="uploadImage" class="btn-upload">이미지 업로드</button>
+    
+                </div>
+    
+    
+    
+                <div v-if="imagePreview" class="image-preview">
+    
+                    <img :src="imagePreview" alt="미리보기" />
+    
+                </div>
+    
+            </section>
+    
+    
+    
+            <!-- Step 2: 기본 정보 입력 -->
+    
+            <section v-if="currentStep === 2" class="modal-body step2">
+    
+                <div class="image-preview-side">
+    
+                    <img :src="imagePreview" alt="미리보기" />
+    
+                </div>
+    
+                <div class="form-fields">
+    
+                    <div class="form-group">
+    
+                        <label>물품명</label>
+    
+                        <input v-model="form.name" placeholder="예: 검정색 지갑" />
+    
+                    </div>
+    
+                    <div class="form-group">
+    
+                        <label>카테고리</label>
+    
+                        <!-- 카테고리 선택 -->
+    
+                        <select v-model.number="form.categoryId">
+    
+      <option value="1">지갑</option>
+    
+      <option value="2">전자기기</option>
+    
+      <option value="3">신분증</option>
+    
+    </select>
+    
+    
+    
+                    </div>
+    
+                    <div class="form-group">
+    
+                        <label>설명</label>
+    
+                        <textarea v-model="form.description" rows="3"></textarea>
+    
+                    </div>
+    
+                </div>
+    
+            </section>
+    
+    
+    
+            <!-- Step 3: 위치 및 날짜 입력 -->
+    
+            <section v-if="currentStep === 3" class="modal-body">
+    
+                <div class="form-group">
+    
+                    <label>장소 선택</label>
+    
+                    <select v-model.number="selectedPlaceId">
+  <option disabled value="">장소를 선택하세요</option>
+  <option v-for="place in places" :key="place.id" :value="Number(place.id)">
+    {{ place.name }}
+  </option>
+</select>
 
-      <!-- 바디 -->
-      <section class="modal-body">
-        <!-- 1. 이미지 업로드 먼저 -->
-        <div class="form-group">
-          <label for="image">분실물 사진</label>
-          <input id="image" type="file" @change="handleFileUpload" />
-          <button @click="uploadImage" class="btn-upload">이미지 업로드</button>
+    
+                </div>
+    
+                <div class="form-group">
+    
+                    <label>위도</label>
+    
+                    <input v-model.number="form.latitude" type="number" />
+    
+                </div>
+    
+                <div class="form-group">
+    
+                    <label>경도</label>
+    
+                    <input v-model.number="form.longitude" type="number" />
+    
+                </div>
+    
+                <div class="form-group">
+    
+                    <label>분실 날짜</label>
+    
+                    <input v-model="form.time" type="date" />
+    
+                </div>
+    
+            </section>
+    
+    
+    
+    
+    
+            <!-- 푸터 -->
+    
+            <footer class="modal-footer">
+    
+                <button v-if="currentStep > 1" @click="prevStep" class="btn-prev">이전</button>
+    
+                <button v-if="currentStep < 3" @click="nextStep" class="btn-next">다음</button>
+    
+                <button v-if="currentStep === 3" @click="registerItem" class="btn-confirm">등록</button>
+    
+            </footer>
+    
         </div>
-
-        <div v-if="imagePreview">
-          <img :src="imagePreview" alt="미리보기" style="max-width: 100%; margin-top: 10px;" />
-        </div>
-
-        <!-- 2. 분실물 정보 입력 -->
-        <div class="form-group">
-          <label>물품명</label>
-          <input v-model="form.name" placeholder="예: 검정색 지갑" />
-        </div>
-
-        <div class="form-group">
-          <label>위도</label>
-          <input v-model.number="form.latitude" type="number" placeholder="예: 37.5665" />
-        </div>
-
-        <div class="form-group">
-          <label>경도</label>
-          <input v-model.number="form.longitude" type="number" placeholder="예: 126.9780" />
-        </div>
-
-        <div class="form-group">
-          <label>분실 날짜</label>
-          <input v-model="form.time" type="date" />
-        </div>
-
-        <div class="form-group">
-          <label>설명</label>
-          <textarea v-model="form.description" placeholder="자세한 설명을 입력하세요" rows="3"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label>카테고리 ID</label>
-          <input v-model.number="form.categoryId" type="number" placeholder="예: 1" />
-        </div>
-
-        <div class="form-group">
-          <label>장소 ID 목록 (콤마로 구분)</label>
-          <input v-model="placeInput" placeholder="예: 1,2,3" />
-        </div>
-      </section>
-
-      <!-- 푸터 -->
-      <footer class="modal-footer">
-        <button @click="$emit('close')" class="btn-cancel">취소</button>
-        <button @click="registerItem" class="btn-confirm">등록</button>
-      </footer>
+    
     </div>
-  </div>
 </template>
 
 <script>
+import {
+    uploadLostItemImage,
+    registerLostItem,
+    registerLostItemImage
+} from "@/api/apiMethod"; // 실제 경로에 맞게 import 경로 조정
+
 export default {
-  name: "CustomModal",
-  props: {
-    isVisible: { type: Boolean, required: true },
-  },
-  data() {
-    return {
-      file: null,
-      imagePreview: null,
-      uploadedImageUrl: null,
-      placeInput: "",
-      form: {
-        name: "",
-        latitude: null,
-        longitude: null,
-        time: "",
-        description: "",
-        categoryId: null,
-        placeIds: [],
-      },
-    };
-  },
-  methods: {
-    handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      this.file = file;
-      this.imagePreview = URL.createObjectURL(file);
+    name: "CustomModal",
+    props: {
+        isVisible: { type: Boolean, required: true },
     },
-    async uploadImage() {
-      if (!this.file) return alert("이미지를 선택해주세요.");
-
-      const formData = new FormData();
-      formData.append("multipartFile", this.file);
-
-      try {
-        const res = await fetch("http://localhost:8081/api/images/upload", {
-          method: "POST",
-          body: formData,
-        });
-        if (!res.ok) throw new Error("이미지 업로드 실패");
-        this.uploadedImageUrl = await res.text();
-        alert("이미지 업로드 성공!");
-      } catch (err) {
-        console.error(err);
-        alert("이미지 업로드 중 오류 발생");
-      }
+    data() {
+        return {
+            currentStep: 1,
+            file: null,
+            imagePreview: null,
+            uploadedImageUrls: [],
+            form: {
+                name: "",
+                categoryId: 1, // 숫자로 변경 (v-model.number 사용)
+                description: "",
+                latitude: null,
+                longitude: null,
+                time: "",
+                placeIds: [] // 추가!
+            },
+            places: [], // 장소 목록
+            selectedPlaceId: null // 선택한 장소 id
+        };
     },
-    async registerItem() {
-      if (!this.uploadedImageUrl) {
-        alert("먼저 이미지를 업로드해주세요.");
-        return;
-      }
-
-      // 장소 ID 파싱
-      if (this.placeInput) {
-        this.form.placeIds = this.placeInput
-            .split(",")
-            .map((v) => parseInt(v.trim()))
-            .filter((v) => !isNaN(v));
-      }
-
-      try {
-        // 1. 분실물 등록
-        const res = await fetch("http://localhost:8081/api/items/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(this.form),
-        });
-        if (!res.ok) throw new Error("분실물 등록 실패");
-
-        const savedItem = await res.json();
-
-        // 2. 이미지 정보 등록
-        await fetch("http://localhost:8081/api/images/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            itemId: savedItem.id,
-            path: this.uploadedImageUrl,
-          }),
-        });
-
-        alert("등록이 완료되었습니다!");
-        this.$emit("close");
-      } catch (err) {
-        console.error("등록 실패:", err);
-        alert("등록 중 오류 발생");
-      }
+    created() {
+        this.fetchPlaces();
     },
-  },
+    methods: {
+        handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            this.file = file;
+            this.imagePreview = URL.createObjectURL(file);
+        },
+
+        async uploadImage() {
+  if (!this.file) return alert("이미지를 선택해주세요.");
+  try {
+    const result = await uploadLostItemImage(this.file);
+    this.uploadedImageUrls = result; // 배열로 저장
+    this.nextStep();
+  } catch (err) {
+    alert("이미지 업로드 실패");
+  }
+},
+
+
+
+        nextStep() {
+  if (this.currentStep === 1 && (!this.uploadedImageUrls || this.uploadedImageUrls.length === 0)) {
+    return alert("이미지를 먼저 업로드해주세요.");
+  }
+  this.currentStep++;
+},
+
+        prevStep() {
+            this.currentStep--;
+        },
+
+        async registerItem() {
+            // 장소 선택 체크 및 placeIds 세팅
+            if (this.selectedPlaceId == null || this.selectedPlaceId === "") {
+  alert("장소를 선택해주세요.");
+  return;
+}
+
+
+            this.form.placeIds = [this.selectedPlaceId];
+
+            try {
+                // 1. 분실물 등록
+                const savedItem = await registerLostItem(this.form);
+
+                // 2. 이미지 연결 (배열로 넘기기)
+                await registerLostItemImage(savedItem.id, this.uploadedImageUrls);
+
+                alert("등록 완료!");
+                this.$emit("close");
+                this.$emit("item-added");
+            } catch (err) {
+                alert("등록 실패: " + err.message);
+            }
+        },
+
+
+        async fetchPlaces() {
+            try {
+                const response = await fetch('http://localhost:8081/api/places');
+                if (!response.ok) throw new Error('장소 정보를 불러오지 못했습니다.');
+                this.places = await response.json();
+            } catch (error) {
+                alert(error.message);
+            }
+        },
+
+        closeModal() {
+            this.currentStep = 1;
+            this.$emit("close");
+        },
+    },
 };
 </script>
 
+
 <style scoped>
-.modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.modal-container {
-  background-color: white;
-  width: 440px;
-  max-height: 90vh;
-  padding: 20px;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
+.modal-body.step2 {
+    display: flex;
+    gap: 20px;
 }
 
-.modal-header {
-  display: flex;
-  justify-content: space-between;
+.image-preview-side {
+    flex: 1;
+    max-width: 200px;
 }
 
-.modal-body {
-  margin-top: 20px;
-  overflow-y: auto;
-  max-height: 60vh;
+.image-preview-side img {
+    width: 100%;
+    border-radius: 8px;
 }
 
-.form-group {
-  margin-bottom: 15px;
+.form-fields {
+    flex: 2;
 }
 
-.form-group label {
-  display: block;
-  margin-bottom: 5px;
+.btn-prev {
+    background: #f0f0f0;
+    margin-right: auto;
 }
 
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 6px;
-}
-
-.modal-footer {
-  display: flex;
-  margin-top: 16px;
-}
-
-.btn-cancel {
-  background-color: #f8f9fa;
-  margin-right: auto;
+.btn-next {
+    background: #4CAF50;
+    color: white;
+    margin-left: auto;
 }
 
 .btn-confirm {
-  background-color: #b22222;
-  color: white;
-  margin-left: auto;
+    background: #b22222;
+    color: white;
 }
 
-.btn-upload {
-  margin-top: 5px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 6px 12px;
-  cursor: pointer;
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+.modal-container {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    min-width: 350px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.close-button {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.4em;
+    cursor: pointer;
+}
 </style>

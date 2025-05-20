@@ -1,17 +1,18 @@
 <template>
   <div class="faq-container">
     <h1>자주 묻는 질문 - <span class="faq-title">FAQ</span></h1>
+    <select v-model="selectedType" @change="fetchFaqsByType" class="faq-type-select">
+      <option value="ITEM">물건 관련</option>
+      <option value="USER">회원 관련</option>
+      <option value="ETC">기타</option>
+    </select>
     <div v-for="(faq, index) in faqs" :key="index" class="faq-item">
-      <!-- 질문 -->
-      <div 
-        class="faq-question" 
-        @click="toggleAnswer(index)"
-        :class="{ active: activeIndex === index }"
-      >
-        <span>Q:</span> {{ faq.question }}
-        <span class="arrow" :class="{ rotate: activeIndex === index }">▼</span>
-      </div>
-      <!-- 답변 -->
+      <div class="faq-question" @click="toggleAnswer(index)" :class="{ active: activeIndex === index }">
+  <span class="faq-q">Q:</span>
+  <span class="faq-question-text">{{ faq.question }}</span>
+  <span class="arrow" :class="{ rotate: activeIndex === index }">▼</span>
+</div>
+
       <div v-if="activeIndex === index" class="faq-answer">
         <span>A:</span> {{ faq.answer }}
       </div>
@@ -28,21 +29,30 @@ export default {
     return {
       faqs: [],
       activeIndex: null,
+      selectedType: "ITEM", // 기본값
     };
   },
-  async created() {
-    try {
-      this.faqs = await fetchFaqs();
-    } catch (error) {
-      alert(error.message || "FAQ 데이터를 불러오는 중 문제가 발생했습니다.");
-    }
+  created() {
+    this.fetchFaqsByType(); // 초기 로딩
   },
   methods: {
+    async fetchFaqsByType() {
+  try {
+    const rawFaqs = await fetchFaqs(this.selectedType);
+    const faqArray = Array.isArray(rawFaqs.content) ? rawFaqs.content : [];
+    this.faqs = faqArray.filter(faq => faq && faq.question && faq.answer);
+    this.activeIndex = null;
+  } catch (error) {
+    alert(error.message || "FAQ 데이터를 불러오는 중 문제가 발생했습니다.");
+  }
+},
+
     toggleAnswer(index) {
       this.activeIndex = this.activeIndex === index ? null : index;
     },
   },
 };
+
 </script>
 
 
@@ -66,16 +76,27 @@ export default {
   padding: 15px;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+}
+.faq-q {
+  margin-right: 16px;
+  flex-shrink: 0;
+  font-weight: bold;
+}
+
+.faq-question-text {
+  flex: 1 1 auto;
+  /* 필요하면 text-align: left; 추가 */
+}
+
+.arrow {
+  margin-left: 16px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
 }
 
 .faq-question.active {
   background-color: #f0f0f0; /* 활성화된 항목 배경색 */
-}
-
-.arrow {
-  transition: transform 0.3s ease;
 }
 
 .arrow.rotate {
@@ -86,4 +107,12 @@ export default {
   padding: 15px;
   background-color: #f9f9f9; /* 답변 배경색 */
 }
+.faq-type-select {
+  margin-bottom: 20px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
 </style>
+

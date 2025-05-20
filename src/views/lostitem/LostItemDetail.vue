@@ -1,169 +1,165 @@
 <template>
-  <div class="lost-item-detail">
-    <div v-if="isLoading">로딩 중...</div>
-    <div v-else>
-      <div class="item-header">
-        <h1>{{ item.name }}</h1>
-        <div class="item-date">{{ formatDate(item.date) }}</div>
-      </div>
-      <div class="detail-content">
-        <div class="item-image-container">
-          <img :src="getImageUrl(item.image)" alt="습득물 이미지" class="item-image" />
-        </div>
-        <div class="item-info-container">
-          <h2>{{ item.name }}</h2>
-          <div class="info-row">
-            <div class="info-label">습득 위치</div>
-            <div class="info-value">{{ item.location }}</div>
-          </div>
-          <div class="info-row">
-            <div class="info-label">습득 시간</div>
-            <div class="info-value">{{ formatDetailDate(item.date) }}</div>
-          </div>
-          <div class="info-row feature-row">
-            <div class="info-label">습득물 특징</div>
-            <div class="info-value">{{ item.description }}</div>
-          </div>
-          <div class="item-buttons">
-            <button class="like-button">찜?</button>
-            <button class="my-lost-button">내 분실물</button>
-          </div>
-        </div>
+  <div class="Lost-detail-container" v-if="post">
+    <div class="detail-header">
+      <h2>{{ post.title }}</h2>
+      <div class="meta">
+        <span class="edit-btn" @click="goEdit">수정</span>
+        <span class="delete-btn" @click="onDelete">삭제</span>
+        <span class="created-at">{{ formatDate(post.createdAt) }}</span>
+        <span v-if="post.updatedAt !== post.createdAt" class="updated-at">
+          (수정: {{ formatDate(post.updatedAt) }})
+        </span>
       </div>
     </div>
+
+    <div class="detail-main">
+      <div class="image-col">
+        <img :src="post.imagePath" alt="이미지" class="detail-image" />
+      </div>
+      <div class="item-info" v-if="item">
+        <h4>아이템 정보</h4>
+        <p><b>물품명:</b> {{ item.name }}</p>
+        <p><b>세부사항:</b> {{ item.description }}</p>
+        <p><b>위치:</b> {{ item.places }}</p>
+        <p><b>상태:</b> {{ item.state }}</p>
+        <p v-if="item.remarks"><b>비고:</b> {{ item.remarks }}</p>
+      </div>
+    </div>
+
+    <div class="detail-content">{{ post.content }}</div>
+    <CommentSection v-if="post" :postId="post.id" />
   </div>
+  <div v-else>로딩 중...</div>
 </template>
 
 <script>
-import { fetchLostItemDetails } from '@/api/apiMethod';
-import { formatDate, formatDetailDate, getImageUrl } from '@/utils/utils';
+import { fetchLostPostById, fetchItemById, deleteLostPostById } from '@/api/apiMethod';
+import CommentSection from '@/components/etc/CommentSection.vue';
 
 export default {
+  components: { CommentSection },
   data() {
     return {
-      item: null,
-      isLoading: true,
+      post: null,
+      item: null
     };
   },
-  created() {
-    const id = this.$route.params.id;
-    this.fetchItemDetails(id);
+  async created() {
+    try {
+      const id = this.$route.params.id;
+      const post = await fetchLostPostById(id);
+      this.post = post;
+      if (post.itemId) {
+        this.item = await fetchItemById(post.itemId);
+      }
+    } catch (e) {
+      alert('상세 정보를 불러오지 못했습니다.');
+    }
   },
   methods: {
-    async fetchItemDetails(id) {
-      this.isLoading = true;
-      try {
-        this.item = await fetchLostItemDetails(id);
-      } catch (error) {
-        console.error('Error fetching item details:', error);
-        alert('데이터를 불러오는 중 문제가 발생했습니다.');
-      } finally {
-        this.isLoading = false;
-      }
+    formatDate(dt) {
+      if (!dt) return '';
+      const d = new Date(dt);
+      return d.toLocaleString();
     },
-    formatDate,
-    formatDetailDate,
-    getImageUrl,
-  },
+    goEdit() {
+      this.$router.push(`/Lost-items/${this.post.id}/edit`);
+    },
+    async onDelete() {
+      if (confirm('정말 삭제하시겠습니까?')) {
+        try {
+          await deleteLostPostById(this.post.id);
+          alert('삭제되었습니다.');
+          this.$router.push('/Lost-items');
+        } catch (e) {
+          alert('삭제에 실패했습니다.');
+        }
+      }
+    }
+  }
 };
 </script>
 
 <style scoped>
-.lost-item-detail {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 20px;
+.Lost-detail-container {
+max-width: 900px;
+margin: 0 auto;
+padding: 40px 20px;
 }
-
-.item-header {
-    margin-bottom: 30px;
+.detail-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+border-bottom: 2px solid #a1203c;
+padding-bottom: 20px;
+margin-bottom: 30px;
 }
-
-.item-header h1 {
-    font-size: 28px;
-    margin-bottom: 5px;
+.detail-header h2 {
+margin: 0;
 }
-
-.item-date {
-    color: #666;
+.meta {
+display: flex;
+gap: 15px;
+align-items: center;
+font-size: 0.95em;
+color: #666;
 }
-
+.edit-btn {
+color: #a1203c;
+cursor: pointer;
+font-weight: bold;
+}
+/* 사진과 아이템 정보 나란히 */
+.detail-main {
+display: flex;
+gap: 40px;
+align-items: stretch; /* 높이 맞춤 */
+margin-bottom: 30px;
+min-height: 260px;
+}
+.image-col {
+flex: 1 1 0;
+display: flex;
+align-items: center;
+justify-content: center;
+min-width: 220px;
+max-width: 350px;
+background: #f8f8f8; /* 배경색 추가 */
+border-radius: 8px;
+overflow: hidden;
+}
+.detail-image {
+width: 100%;
+height: 100%;
+max-width: 320px;
+max-height: 350px;
+object-fit: contain; /* 이미지 전체 보임, 여백 생김 */
+display: block;
+}
+.item-info {
+flex: 1 1 0;
+background: #f5f5f5;
+border-radius: 8px;
+padding: 20px;
+min-width: 220px;
+max-width: 350px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
 .detail-content {
-    display: flex;
-    gap: 30px;
+font-size: 1.1em;
+line-height: 1.6;
+margin-bottom: 20px;
 }
 
-.item-image-container {
-    flex: 1;
-    min-height: 400px;
-    background-color: #e0e0e0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.delete-btn {
+  color: #888;
+  cursor: pointer;
+  font-weight: bold;
+  margin-left: 10px;
 }
-
-.image-placeholder {
-    font-size: 24px;
-    color: #555;
-}
-
-.item-info-container {
-    flex: 1;
-}
-
-.item-info-container h2 {
-    font-size: 24px;
-    margin-bottom: 30px;
-}
-
-.info-row {
-    display: flex;
-    margin-bottom: 20px;
-}
-
-.info-label {
-    width: 100px;
-    font-weight: bold;
-}
-
-.info-value {
-    flex: 1;
-}
-
-.feature-row {
-    align-items: flex-start;
-}
-
-.feature-row .info-value {
-    line-height: 1.5;
-}
-
-.item-buttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 40px;
-}
-
-.like-button {
-    flex: 1;
-    padding: 15px;
-    background-color: #e0e0e0;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.my-lost-button {
-    flex: 1;
-    padding: 15px;
-    background-color: #a22;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+.delete-btn:hover {
+  color: #a1203c;
 }
 </style>

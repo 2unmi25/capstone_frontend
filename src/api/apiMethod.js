@@ -78,7 +78,7 @@ export const deleteUser = async (userId) => {
   // 습득물
   export const fetchFoundItemDetails = async (id) => {
     try {
-      const response = await fetch(`http://localhost:8081/api/v1/items/${id}`);
+      const response = await fetch(`http://localhost:8081/api/items/${id}`);
       if (!response.ok) {
         throw new Error('데이터를 불러오는 데 실패했습니다.');
       }
@@ -90,35 +90,62 @@ export const deleteUser = async (userId) => {
   };
 
   export const fetchFoundItems = async (page = 0, size = 10) => {
-    const response = await fetch(`http://localhost:8081/api/v1/items/list/FOUND_ITEM?page=${page}&size=${size}`, {
+    const response = await fetch(`http://localhost:8081/api/items/list/FOUND_ITEM?page=${page}&size=${size}`, {
       credentials: 'include',
     });
     if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
     return await response.json();
   };
   
-  export const searchFoundItems = async (filters) => {
-    const { startDate, endDate, location, category, keyword, page = 0, size = 10 } = filters;
-    const params = new URLSearchParams({
-      startDate, endDate, place: location, category, keyword, page, size
-    });
-    const response = await fetch(`http://localhost:8081/api/v1/items/list/FOUND_ITEM?${params.toString()}`, {
-      credentials: 'include',
-    });
-    if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
-    return await response.json();
-  };
-  
 
+export const searchFoundItems = async (filters) => {
+  const { startDate, endDate, place, category, keyword, page = 0, size = 10 } = filters;
+  const params = new URLSearchParams();
+
+  // 값이 있을 때만 파라미터 추가 (빈 값은 전송 X)
+  if (startDate) params.append("startDate", startDate);
+  if (endDate) params.append("endDate", endDate);
+  if (place) params.append("place", place);
+  if (category) params.append("category", category);
+  if (keyword) params.append("keyword", keyword);
+  params.append("page", page);
+  params.append("size", size);
+
+  const response = await fetch(`http://localhost:8081/api/items/list/FOUND_ITEM?${params.toString()}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
+  return await response.json();
+};
 
   // 분실물 목록 조회
 export const fetchLostItems = async (page = 0, size = 10) => {
-  const response = await fetch(`http://localhost:8081/api/v1/items/list/LOST_ITEM?page=${page}&size=${size}`, {
+  const response = await fetch(`http://localhost:8081/api/items/list/LOST_ITEM?page=${page}&size=${size}`, {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
+
+// 게시글(분실물) 리스트 조회
+export const fetchPosts = async (params = {}) => {
+  const hasSearch =
+    params.categoryId ||
+    params.placeId ||
+    params.keyword ||
+    params.startDate ||
+    params.endDate;
+  const baseUrl = hasSearch
+    ? 'http://localhost:8081/api/v1/posts/search'
+    : 'http://localhost:8081/api/v1/posts';
+  const query = new URLSearchParams(params).toString();
+  const response = await fetch(`${baseUrl}?${query}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('게시글을 불러오지 못했습니다.');
+  return await response.json();
+};
+
 
 // 검색
 export const searchLostItems = async (filters) => {
@@ -126,7 +153,7 @@ export const searchLostItems = async (filters) => {
   const params = new URLSearchParams({
     startDate, endDate, location, category, keyword, page, size
   });
-  const response = await fetch(`http://localhost:8081/api/v1/items/list/LOST_ITEM?${params.toString()}`, {
+  const response = await fetch(`http://localhost:8081/api/items/list/LOST_ITEM?${params.toString()}`, {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
@@ -141,7 +168,7 @@ export const addLostItem = async (newLostItem) => {
   formData.append("location", newLostItem.location);
   formData.append("date", newLostItem.date);
 
-  const response = await fetch("https://your-server.com/api/lost-items", {
+  const response = await fetch("http://localhost:8081/api/items/register", {
     method: "POST",
     body: formData,
     credentials: 'include', // ★ 추가 (인증이 필요한 경우)
@@ -153,7 +180,7 @@ export const addLostItem = async (newLostItem) => {
 
 // 게시글 작성
 export const createLostPost = async (postData) => {
-  const response = await fetch("https://your-server.com/api/posts", {
+  const response = await fetch("http://localhost:8081/api/v1/posts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(postData),
@@ -164,19 +191,28 @@ export const createLostPost = async (postData) => {
 };
 
 
-// 분실물 상세 조회
-export const fetchLostItemDetails = async (id) => {
-  const response = await fetch(`http://localhost:8081/api/v1/items/${id}`);
-  if (!response.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
+// 게시글 상세 조회
+export const fetchLostPostById = async (id) => {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/${id}`);
+  if (!response.ok) throw new Error('게시글을 불러오는 데 실패했습니다.');
   return await response.json();
 };
 
+// 아이템 정보 조회
+export const fetchItemById = async (itemId) => {
+  const response = await fetch(`http://localhost:8081/api/items/${itemId}`);
+  if (!response.ok) throw new Error('아이템 정보를 불러오는 데 실패했습니다.');
+  return await response.json();
+};
+
+
 // FAQ
-export const fetchFaqs = async () => {
-  const response = await fetch('https://your-server.com/api/faqs');
+export const fetchFaqs = async (type) => {
+  const response = await fetch(`http://localhost:8081/api/v1/faqs?type=${type}`);
   if (!response.ok) throw new Error('FAQ 데이터를 불러오는 데 실패했습니다.');
   return await response.json();
 };
+
 
 // 내가 쓴 게시글
 export const fetchMyPosts = async (page = 0, size = 10) => {
@@ -196,14 +232,6 @@ export const fetchMyComments = async (page = 0, size = 10) => {
   return await response.json(); // Page<CommentResponse>
 };
 
-//내가 문의한 내역
-export const fetchMyInquiries = async (page = 0, size = 10) => {
-  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries?page=${page}&size=${size}`, {
-    credentials: 'include',
-  });
-  if (!response.ok) throw new Error('내 문의 내역을 불러오지 못했습니다.');
-  return await response.json(); // Page<InquiryResponse>
-};
 
 //내 분실물
 export const fetchMyLostItems = async () => {
@@ -214,6 +242,148 @@ export const fetchMyLostItems = async () => {
   return await response.json(); // List<LostItem>
 };
 
+//내가 문의한 내역
+export const fetchMyInquiries = async (page = 0, size = 10) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries?page=${page}&size=${size}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내 문의 내역을 불러오지 못했습니다.');
+  return await response.json(); // Page<InquiryResponse>
+};
+
+// 이미지 업로드
+export const uploadLostItemImage = async (file) => {
+  const formData = new FormData();
+  formData.append("multipartFiles", file);
+
+  const response = await fetch("http://localhost:8081/api/images/upload", {
+    method: "POST",
+    body: formData,
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error("이미지 업로드 실패");
+  return await response.json();
+
+};
+
+// 분실물 등록
+export const registerLostItem = async (itemData) => {
+  const response = await fetch("http://localhost:8081/api/items/lost/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(itemData),
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error("분실물 등록 실패");
+  return await response.json();
+};
+
+// 이미지-분실물 연결
+export const registerLostItemImage = async (itemId, imagePaths) => {
+  const response = await fetch("http://localhost:8081/api/images/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      itemId,
+      paths: imagePaths,
+    }),
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error("이미지 정보 등록 실패");
+  return await response.json();
+};
+
+// 1대1 문의
+export const submitInquiry = async (payload) => {
+  const response = await fetch('http://localhost:8081/api/v1/inquiries', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error('문의 등록에 실패했습니다.');
+  return await response.json();
+};
+
+//1대1문의 상세
+export const fetchQnaDetail = async () => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/inquiries`, {
+    credentials: 'include'
+  });
+  if (!response.ok) throw new Error('문의 상세 조회 실패');
+  return await response.json();
+};
+
+
+// 포스트 삭제
+export async function deleteLostPostById(id) {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('삭제에 실패했습니다.');
+  if (response.status === 204) return;
+  return await response.json();
+}
+
+//포스트 수정
+export async function updateLostPost(id, data) {
+  const response = await fetch(`http://localhost:8081/api/v1/posts/update/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(data)
+  });
+  if (!response.ok) throw new Error('수정에 실패했습니다.');
+  return await response.json();
+}
+
+// 댓글 목록 조회
+export async function fetchCommentsByPostId(postId, page = 0, size = 10) {
+  const response = await fetch(
+    `http://localhost:8081/api/v1/posts/${postId}/comments?page=${page}&size=${size}`,
+    {
+      credentials: 'include',
+    }
+  );
+  if (!response.ok) throw new Error('댓글 불러오기 실패');
+  return await response.json();
+}
+
+// 댓글 등록
+export async function addCommentToPost(comment) {
+  const response = await fetch(`http://localhost:8081/api/v1/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(comment),
+  });
+  if (!response.ok) throw new Error('댓글 등록 실패');
+  return await response.json();
+}
+
+// 내 분실물 상세 조회
+export const fetchMyLostItemDetails = async (id) => {
+  const response = await fetch(`http://localhost:8081/api/items/${id}`, {
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error('내 분실물 상세 정보를 불러오지 못했습니다.');
+  return await response.json();
+};
+
+// 장소 목록
+export const fetchPlaces = async () => {
+  const response = await fetch('http://localhost:8081/api/places');
+  if (!response.ok) throw new Error('장소 목록 불러오기 실패');
+  return response.json();
+};
+
+// 카테고리 목록
+export const fetchCategories = async () => {
+  const response = await fetch('http://localhost:8081/api/categories');
+  if (!response.ok) throw new Error('카테고리 목록 불러오기 실패');
+  return response.json();
+};
 
 // 관리자 - 유저
 export const getUserList = async () => {

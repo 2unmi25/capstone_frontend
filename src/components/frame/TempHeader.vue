@@ -2,10 +2,24 @@
   <header class="Tempheader">
     <div class="header-content">
       <div class="left-section">
-        <img src="@/assets/logo.png" alt="Logo" class="logo" @click="$router.push('/')" />
+        <img src="@/assets/finder.png" alt="Logo" class="logo" @click="$router.push('/')" />
         <input type="text" placeholder="검색어를 입력하세요" class="search-bar" />
       </div>
       <div class="right-section">
+       <div class="notification-wrapper" @click.stop="toggleNotifications">
+          <span class="notification-icon">🔔</span>
+          <span v-if="unreadCount" class="notification-badge">{{ unreadCount }}</span>
+          
+          <!-- 알림 센터 드롭다운 -->
+          <transition name="slide-fade">
+            <NotificationCenter 
+              v-if="showNotifications"
+              :notifications="filteredNotifications"
+              @close="showNotifications = false"
+              class="notification-dropdown"
+            />
+          </transition>
+        </div>
         <!-- 로그인 상태에 따라 버튼 변경 -->
         <button v-if="isLoggedIn" @click="logout" class="login-btn">로그아웃</button>
         <button v-else @click="$router.push('/login')" class="login-btn">로그인</button>
@@ -18,18 +32,25 @@
       <a @click="$router.push('/lost-items')" class="nav-item">분실물</a>
       <a @click="$router.push('/found-items')" class="nav-item">습득물</a>
       <a @click="$router.push('/faq')" class="nav-item">FAQ</a>
-      <a href="#" class="nav-item">1:1 문의</a>
+      <a @click="$router.push('/qna')" class="nav-item">1:1 문의</a>
     </nav>
     <hr class="divider" />
   </header>
 </template>
 
 <script>
-import { mapState} from 'vuex';
+import { mapState } from 'vuex';
+import NotificationCenter from '@/views/user/NotificationCenter.vue';
 import { logout as apiLogout } from '@/api/apiMethod';
 
 export default {
   name: 'TempHeader',
+  components: { NotificationCenter },
+  data() {
+    return {
+      showNotifications: false,
+    };
+  },
   computed: {
     ...mapState(['isLoggedIn', 'user']), // Vuex 상태 가져오기
   },
@@ -43,8 +64,22 @@ export default {
   } catch (error) {
     console.error('로그아웃 실패:', error);
   }
-}
-
+},
+toggleNotifications() {
+      this.showNotifications = !this.showNotifications;
+    },
+    handleClickOutside(e) {
+      if (!this.$el.contains(e.target)) {
+        this.showNotifications = false;
+      }
+    }
+  },
+  mounted() {
+    document.addEventListener('click', this.handleClickOutside);
+    this.$store.dispatch('notifications/fetchNotifications');
+  },
+  beforeUnmount() {
+    document.removeEventListener('click', this.handleClickOutside);
   },
 };
 </script>
@@ -131,4 +166,5 @@ export default {
   border: none;
   border-top: 1px solid #ddd; /* 얇은 구분선 */
 }
+
 </style>

@@ -1,22 +1,16 @@
 <template>
   <div class="found-items-container">
     <!-- 검색 필터 영역 -->
-
     <div class="search-filter-container">
       <div class="filter-row">
         <div class="filter-group">
           <div class="filter-label">기간</div>
-
           <input type="date" v-model="startDate" class="date-input" />
-
           <span class="date-separator">~</span>
-
           <input type="date" v-model="endDate" class="date-input" />
         </div>
-
         <div class="filter-group">
           <div class="filter-label">분류명</div>
-
           <input
             type="text"
             v-model="searchKeyword"
@@ -25,41 +19,34 @@
           />
         </div>
       </div>
-
-      <!-- 위치와 카테고리 -->
-
       <div class="filter-row">
         <div class="filter-group">
           <div class="filter-label">위치</div>
-
           <select v-model="selectedLocation" class="filter-location">
             <option value="">선택</option>
-
-            <option value="충무관">충무관</option>
-
-            <option value="광개토관">광개토관</option>
-
-            <option value="학술정보원">학술정보원</option>
+            <option
+              v-for="place in places"
+              :key="place.id"
+              :value="place.id"
+            >
+              {{ place.name }}
+            </option>
           </select>
         </div>
-
         <div class="filter-group">
           <div class="filter-label">카테고리</div>
-
           <select v-model="selectedCategory" class="filter-category">
             <option value="">선택</option>
-
-            <option value="지갑">지갑</option>
-
-            <option value="귀중품">귀중품</option>
-
-            <option value="화장품">화장품</option>
+            <option
+              v-for="category in categories"
+              :key="category.id"
+              :value="category.id"
+            >
+              {{ category.name }}
+            </option>
           </select>
         </div>
       </div>
-
-      <!-- 검색 버튼 -->
-
       <div class="search-row">
         <button class="search-button" @click="searchItems">검색</button>
       </div>
@@ -81,8 +68,6 @@
       >
         <i class="grid-icon">⊞</i>
       </button>
-
-      <!-- 글쓰기 버튼 -->
       <button
         @click="$router.push('/write')"
         class="write-button"
@@ -101,72 +86,62 @@
     </div>
 
     <!-- 리스트 보기 -->
-
     <div v-if="viewMode === 'list'" class="list-view">
       <table>
         <tbody>
           <tr
-            v-for="(item, index) in displayItems"
-            :key="item.id"
-            @click="goToDetail(item.id)"
+            v-for="(post, index) in displayItems"
+            :key="post.id"
+            @click="goToDetail(post.id)"
             class="item-row"
           >
             <td class="item-number">{{ index + 1 }}</td>
-
             <td class="item-image">
-              <img :src="item.image" alt="습득물 이미지" />
+              <img :src="post.imagePath" alt="습득물 이미지" />
             </td>
-
-            <td class="item-name">{{ item.name }}</td>
-
-            <td class="item-date">{{ item.date }}</td>
+            <td class="item-name">{{ post.title }}</td>
+            <td class="item-date">{{ formatDate(post.createdAt) }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <!-- 그리드 보기 -->
-
     <div v-else class="grid-view">
       <div class="grid-container">
         <div
-          v-for="item in displayItems"
-          :key="item.id"
+          v-for="post in displayItems"
+          :key="post.id"
           class="grid-item"
-          @click="goToDetail(item.id)"
+          @click="goToDetail(post.id)"
         >
           <div class="item-image-container">
-            <img :src="item.image" alt="습득물 이미지" class="grid-image" />
+            <img :src="post.imagePath" alt="습득물 이미지" class="grid-image" />
           </div>
-
           <div class="item-info">
-            <div class="item-date">{{ item.date }}</div>
-
-            <div class="item-name">{{ item.name }}</div>
+            <div class="item-date">{{ post.title }}</div>
+            <div class="item-name">{{ formatDate(post.createdAt) }}</div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- 페이지네이션 -->
-
     <div class="pagination">
       <button
         v-for="page in totalPages"
         :key="page"
-        @click="currentPage = page"
+        @click="handlePageChange(page)"
         :class="{ active: currentPage === page }"
       >
         {{ page }}
       </button>
-
-      <button v-if="totalPages > 5" class="next-page">></button>
     </div>
   </div>
 </template>
 
 <script>
-import { fetchLostItems, searchLostItems } from '@/api/apiMethod';
+import { fetchPosts, fetchPlaces, fetchCategories } from '@/api/apiMethod';
 
 export default {
   data() {
@@ -174,70 +149,96 @@ export default {
       viewMode: "list",
       currentPage: 1,
       itemsPerPage: 10,
-      startDate: "2025-04-02",
-      endDate: "2025-04-07",
-      selectedLocation: "",
-      selectedCategory: "",
+      startDate: "",
+      endDate: "",
+      selectedLocation: "",  // ID (Long) 또는 "" (전체)
+      selectedCategory: "",  // ID (Long) 또는 "" (전체)
       searchKeyword: "",
-      items: [],
+      posts: [],
+      places: [],
+      categories: [],
+      totalElements: 0,
+      totalPages: 1,
+      lastSearchParams: {}
     };
   },
+
   computed: {
-    filteredItems() {
-      return this.items.filter((item) => {
-        const matchesLocation =
-          !this.selectedLocation || item.location === this.selectedLocation;
-        const matchesCategory =
-          !this.selectedCategory || item.category === this.selectedCategory;
-        const matchesKeyword =
-          !this.searchKeyword ||
-          item.name.toLowerCase().includes(this.searchKeyword.toLowerCase());
-        return matchesLocation && matchesCategory && matchesKeyword;
-      });
-    },
     displayItems() {
-      const start = (this.currentPage - 1) * this.itemsPerPage;
-      const end = start + this.itemsPerPage;
-      return this.filteredItems.slice(start, end);
-    },
-    totalPages() {
-      return Math.ceil(this.filteredItems.length / this.itemsPerPage);
-    },
+      return this.posts;
+    }
   },
   methods: {
-    async fetchItems() {
+    async fetchInitialData() {
       try {
-        this.items = await fetchLostItems();
+        [this.places, this.categories] = await Promise.all([
+          fetchPlaces(),
+          fetchCategories()
+        ]);
       } catch (error) {
-        console.error(error.message);
-        alert("데이터를 불러오는 중 문제가 발생했습니다.");
+        alert('필수 데이터를 불러오지 못했습니다.');
       }
     },
-    goToDetail(id) {
-      this.$router.push(`/found-items/${id}`);
+
+    async fetchPostsList(params = {}) {
+      try {
+        // null, undefined, 빈 문자열 파라미터 제거
+        const filteredParams = {};
+        Object.entries({
+          page: this.currentPage - 1,
+          size: this.itemsPerPage,
+          placeId: this.selectedLocation,
+          categoryId: this.selectedCategory,
+          keyword: this.searchKeyword,
+          startDate: this.startDate,
+          endDate: this.endDate,
+          ...params
+        }).forEach(([key, value]) => {
+          if (value !== null && value !== undefined && value !== "") {
+            filteredParams[key] = value;
+          }
+        });
+
+        const response = await fetchPosts(filteredParams);
+        this.posts = response.content || [];
+        this.totalPages = response.totalPages || 1;
+        this.totalElements = response.totalElements || 0;
+      } catch (error) {
+        alert(error.message);
+      }
     },
+
     async searchItems() {
-      const params = {
-        startDate: this.startDate,
-        endDate: this.endDate,
-        location: this.selectedLocation,
-        category: this.selectedCategory,
-        keyword: this.searchKeyword,
-      };
-      try {
-        this.items = await searchLostItems(params);
-      } catch (error) {
-        console.error(error.message);
-        alert("검색 중 문제가 발생했습니다.");
-      }
+  this.currentPage = 1;
+  this.lastSearchParams = {
+    placeId: this.selectedLocation,
+    categoryId: this.selectedCategory,
+    keyword: this.searchKeyword,
+    startDate: this.startDate,
+    endDate: this.endDate
+  };
+  await this.fetchPostsList(this.lastSearchParams);
+},
+
+    async handlePageChange(page) {
+      this.currentPage = page;
+      await this.fetchPostsList(this.lastSearchParams);
     },
+
+    formatDate(dateString) {
+      return dateString ? dateString.slice(0, 10) : '';
+    },
+
+    goToDetail(postId) {
+      this.$router.push(`/lost-items/${postId}`);
+    }
   },
-  mounted() {
-    this.fetchItems();
-  },
+  async mounted() {
+    await this.fetchInitialData();
+    this.fetchPostsList();
+  }
 };
 </script>
-
 
 <style scoped>
 .found-items-container {

@@ -103,8 +103,9 @@
         <div class="form-container">
           <h2>내가 쓴 글</h2>
           <ul>
-            <li v-for="post in myPosts" :key="post.id">
-              {{ post.title }} ({{ post.createdAt }})
+            <li v-for="post in myPosts" :key="post.id" @click="$router.push(`/lost-items/${post.id}`)"
+    style="cursor:pointer">
+              {{ post.title }}
             </li>
           </ul>
           <p v-if="myPosts.length === 0">작성한 글이 없습니다.</p>
@@ -129,23 +130,34 @@
         <div class="form-container">
           <h2>내 분실물</h2>
           <ul>
-            <li v-for="item in myLostItems" :key="item.id">
-              {{ item.name }} ({{ item.date }})
+            <li v-for="item in myLostItems" :key="item.id" @click="$router.push(`/mylost-items/${item.id}`)"
+  style="cursor:pointer">
+              {{ item.name }} ({{ item.time }})
             </li>
           </ul>
           <p v-if="myLostItems.length === 0">등록한 분실물이 없습니다.</p>
         </div>
+       
       </section>
 
       <!-- 내가 문의한 내역 -->
       <section v-if="selectedMenu === 'inquiries'" class="myinquiries-list">
         <div class="form-container">
           <h2>내가 문의한 내역</h2>
-          <ul>
-            <li v-for="inquiry in myInquiries" :key="inquiry.id">
-              {{ inquiry.title }} ({{ inquiry.createdAt }})
-            </li>
-          </ul>
+          <!-- MyPage.vue -->
+<div 
+  v-for="inquiry in myInquiries" 
+  :key="inquiry.id"
+  class="inquiry-item"
+  @click="$router.push(`/qna/${inquiry.id}`)"
+  style="cursor:pointer"
+>
+  <span>{{ inquiry.title }}</span>
+  <span :class="{'status-answered': inquiry.answered, 'status-pending': !inquiry.answered}">
+    {{ inquiry.answered ? '답변완료' : '처리중' }}
+  </span>
+</div>
+
           <p v-if="myInquiries.length === 0">문의한 내역이 없습니다.</p>
         </div>
       </section>
@@ -172,6 +184,10 @@ export default {
         phone: "",
       },
       showWithdrawModal: false,
+      myPosts: [],
+      myComments: [],
+      myLostItems: [],
+      myInquiries: [],
     };
   },
   methods: {
@@ -399,4 +415,16 @@ export default {
 .modal-buttons button:last-child {
   background: #f8f9fa;
 }
+.inquiry-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px; /* 제목과 상태 사이의 간격 */
+}
+
+.inquiry-item span {
+  display: inline-block;
+}
+
+
 </style>

@@ -12,12 +12,12 @@
         :class="{ selected: selectedItem && selectedItem.id === item.id }"
         class="lost-item"
       >
-        <img :src="item.image" alt="분실물 이미지" class="item-image" />
+        <img :src="item.imageUrl" alt="분실물 이미지" class="item-image" />
 
         <div class="item-info">
           <div class="item-name">{{ item.name }}</div>
 
-          <div class="item-date">{{ formatDate(item.date) }}</div>
+          <div class="item-date">{{ formatDate(item.time) }}</div>
         </div>
       </div>
 
@@ -73,13 +73,17 @@ export default {
   },
   methods: {
     async fetchLostItems() {
-      try {
-        this.lostItems = await fetchLostItems();
-      } catch (error) {
-        console.error(error.message);
-        alert("데이터를 불러오는 중 문제가 발생했습니다.");
-      }
-    },
+  try {
+    const rawItems = await fetchLostItems();
+    // ✅ content 배열을 꺼내서 사용
+    const items = Array.isArray(rawItems.content) ? rawItems.content : [];
+    this.lostItems = items.filter(item => item && item.id && item.name);
+  } catch (error) {
+    console.error(error.message);
+    alert("데이터를 불러오는 중 문제가 발생했습니다.");
+  }
+},
+
     selectItem(item) {
       this.selectedItem = item;
     },
@@ -118,7 +122,7 @@ export default {
       const postData = {
         title: this.postTitle,
         content: this.postContent,
-        lostItemId: this.selectedItem.id,
+        itemId: this.selectedItem.id,
       };
       try {
         await createLostPost(postData);

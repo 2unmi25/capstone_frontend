@@ -40,7 +40,7 @@
         </div>
       </div>
       <div class="search-row">
-        <button class="search-button" @click="searchItems(1)">검색</button>
+        <button class="search-button" @click="searchItems">검색</button>
       </div>
     </div>
 
@@ -60,6 +60,21 @@
       >
         <i class="grid-icon">⊞</i>
       </button>
+      <button
+        @click="$router.push('/write')"
+        class="write-button"
+        style="
+          width: 90px;
+          height: auto;
+          padding: 5px 10px;
+          background-color: #a1203c;
+          color: white;
+          border-radius: 4px;
+          font-size: 14px;
+        "
+      >
+        글쓰기✏️
+      </button>
     </div>
 
     <!-- 리스트 보기 -->
@@ -72,15 +87,18 @@
             @click="goToDetail(item.id)"
             class="item-row"
           >
-            <td class="item-number">{{ (currentPage - 1) * itemsPerPage + index + 1 }}</td>
+            <td class="item-number">{{ index + 1 }}</td>
             <td class="item-image">
-              <img :src="item.image" alt="습득물 이미지" />
+              <img :src="item.imageUrl" alt="습득물 이미지" />
             </td>
             <td class="item-name">{{ item.name }}</td>
-            <td class="item-date">{{ item.date }}</td>
+            <td class="item-date">{{ item.time }}</td>
           </tr>
         </tbody>
       </table>
+      <div v-if="items.length === 0" class="no-result">
+        검색 결과가 없습니다.
+      </div>
     </div>
 
     <!-- 그리드 보기 -->
@@ -93,13 +111,16 @@
           @click="goToDetail(item.id)"
         >
           <div class="item-image-container">
-            <img :src="item.image" alt="습득물 이미지" class="grid-image" />
+            <img :src="item.imageUrl" alt="습득물 이미지" class="grid-image" />
           </div>
           <div class="item-info">
-            <div class="item-date">{{ item.date }}</div>
-            <div class="item-name">{{ item.name }}</div>
+            <div class="item-date">{{ item.name }}</div>
+            <div class="item-name">{{ item.time }}</div>
           </div>
         </div>
+      </div>
+      <div v-if="items.length === 0" class="no-result">
+        검색 결과가 없습니다.
       </div>
     </div>
 
@@ -118,75 +139,58 @@
 </template>
 
 <script>
-import { fetchFoundItems, searchFoundItems } from '@/api/apiMethod';
+import { searchFoundItems } from '@/api/apiMethod';
 
 export default {
   data() {
     return {
-      viewMode: 'list',
+      viewMode: "list",
       currentPage: 1,
       itemsPerPage: 10,
-      startDate: '',
-      endDate: '',
-      selectedLocation: '',
-      selectedCategory: '',
-      searchKeyword: '',
+      startDate: "",
+      endDate: "",
+      selectedLocation: "",
+      selectedCategory: "",
+      searchKeyword: "",
       items: [],
       totalPages: 1,
       totalElements: 0,
-      lastSearch: null, // 검색 조건 저장
     };
   },
   methods: {
-    async fetchItems(page = 1) {
-      try {
-        const result = await fetchFoundItems(page - 1, this.itemsPerPage);
-        this.items = result.content || [];
-        this.totalPages = result.totalPages || 1;
-        this.totalElements = result.totalElements || 0;
-        this.currentPage = (result.number || 0) + 1;
-        this.lastSearch = null;
-      } catch (error) {
-        alert('데이터를 불러오는 중 문제가 발생했습니다.');
-      }
-    },
     async searchItems(page = 1) {
+      const filters = {
+        startDate: this.startDate,
+        endDate: this.endDate,
+        place: this.selectedLocation, // 'location'이 아니라 'place'로!
+        category: this.selectedCategory,
+        keyword: this.searchKeyword,
+        page: page - 1,
+        size: this.itemsPerPage,
+      };
       try {
-        const filters = {
-          startDate: this.startDate,
-          endDate: this.endDate,
-          location: this.selectedLocation,
-          category: this.selectedCategory,
-          keyword: this.searchKeyword,
-          page: page - 1,
-          size: this.itemsPerPage,
-        };
         const result = await searchFoundItems(filters);
-        this.items = result.content || [];
+        this.items = Array.isArray(result.content) ? result.content : [];
         this.totalPages = result.totalPages || 1;
         this.totalElements = result.totalElements || 0;
         this.currentPage = (result.number || 0) + 1;
-        this.lastSearch = { ...filters };
       } catch (error) {
         alert('검색 중 문제가 발생했습니다.');
       }
     },
     handlePageChange(page) {
-      if (this.lastSearch) {
-        this.searchItems(page);
-      } else {
-        this.fetchItems(page);
-      }
+      this.searchItems(page);
     },
     goToDetail(id) {
       this.$router.push(`/found-items/${id}`);
     },
   },
   mounted() {
-    this.fetchItems();
+    this.searchItems(1);
   },
 };
 </script>
+
 
 <style scoped>
 .found-items-container {

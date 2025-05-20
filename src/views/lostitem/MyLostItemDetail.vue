@@ -1,0 +1,136 @@
+<template>
+  <div class="my-lost-item-detail">
+    <div v-if="isLoading">로딩 중...</div>
+    <div v-else>
+      <div class="item-header">
+        <h1>{{ item.name }}</h1>
+        <div class="item-date">{{ formatDate(item.time) }}</div>
+      </div>
+      <div class="detail-content">
+        <div class="item-image-container">
+          <img :src="item.imageUrl" alt="분실물 이미지" class="item-image" />
+        </div>
+        <div class="item-info-container">
+          <h2>{{ item.name }}</h2>
+          <div class="info-row">
+            <div class="info-label">분실 위치</div>
+            <div class="info-value">{{ item.places }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">분실 시간</div>
+            <div class="info-value">{{ formatDetailDate(item.time) }}</div>
+          </div>
+          <div class="info-row feature-row">
+            <div class="info-label">분실물 특징</div>
+            <div class="info-value">{{ item.description }}</div>
+          </div>
+          <!-- 버튼 없음 -->
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { fetchMyLostItemDetails } from '@/api/apiMethod';
+import { formatDate, formatDetailDate, getImageUrl } from '@/utils/utils';
+
+export default {
+  data() {
+    return {
+      item: null,
+      isLoading: true,
+    };
+  },
+  created() {
+    const id = this.$route.params.id;
+    this.fetchItemDetails(id);
+  },
+  methods: {
+    async fetchItemDetails(id) {
+      this.isLoading = true;
+      try {
+        this.item = await fetchMyLostItemDetails(id);
+      } catch (error) {
+        alert('데이터를 불러오는 중 문제가 발생했습니다.');
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    formatDate,
+    formatDetailDate,
+    getImageUrl,
+  },
+};
+</script>
+
+<style scoped>
+.my-lost-item-detail {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.item-header {
+    margin-bottom: 30px;
+}
+
+.item-header h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.item-date {
+    color: #666;
+}
+
+.detail-content {
+    display: flex;
+    gap: 30px;
+}
+
+.item-image-container {
+    flex: 1;
+    min-height: 400px;
+    background-color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.image-placeholder {
+    font-size: 24px;
+    color: #555;
+}
+
+.item-info-container {
+    flex: 1;
+}
+
+.item-info-container h2 {
+    font-size: 24px;
+    margin-bottom: 30px;
+}
+
+.info-row {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+.info-label {
+    width: 100px;
+    font-weight: bold;
+}
+
+.info-value {
+    flex: 1;
+}
+
+.feature-row {
+    align-items: flex-start;
+}
+
+.feature-row .info-value {
+    line-height: 1.5;
+}
+</style>
