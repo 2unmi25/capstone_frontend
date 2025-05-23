@@ -451,3 +451,13 @@ export const registerPlace = async (place) => {
   if (!res.ok) throw new Error('장소 등록 실패');
   return await res.json();
 };
+
+// 내 매칭된 아이템들
+export const fetchMatchingItems = async (id) => {
+  const response = await fetch(`http://localhost:8081/api/matching/${id}`, {
+    credentials: 'include'
+  });
+  if (!response.ok) throw new Error('매칭 목록을 불러오는 중 오류가 발생했습니다.');
+  const data = await response.json();
+  return Array.isArray(data) ? data : [];
+};
