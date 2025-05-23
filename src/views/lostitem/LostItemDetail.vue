@@ -20,7 +20,7 @@
         <h4>아이템 정보</h4>
         <p><b>물품명:</b> {{ item.name }}</p>
         <p><b>세부사항:</b> {{ item.description }}</p>
-        <p><b>위치:</b> {{ item.places }}</p>
+        <p><b>위치:</b> {{ Array.isArray(item.places) ? item.places.map(p => p.name).join(', ') : item.places }}</p>
         <p><b>상태:</b> {{ item.state }}</p>
         <p v-if="item.remarks"><b>비고:</b> {{ item.remarks }}</p>
       </div>

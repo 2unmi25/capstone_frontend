@@ -14,7 +14,7 @@
           <h2>{{ item.name }}</h2>
           <div class="info-row">
             <div class="info-label">습득 위치</div>
-            <div class="info-value">{{ item.places }}</div>
+            <div class="info-value">{{ Array.isArray(item.places) ? item.places.map(p => p.name).join(', ') : item.places }}</div>
           </div>
           <div class="info-row">
             <div class="info-label">습득 시간</div>
@@ -295,11 +295,11 @@ export default {
 .feature-row .info-value { line-height: 1.5; }
 .item-buttons { display: flex; gap: 10px; margin-top: 40px; }
 .owner-verify-button {
-    flex: 1; padding: 15px; background-color: #007bff; color: white;
+    flex: 1; padding: 15px; background-color: #a1203c; color: white;
     border: none; border-radius: 5px; font-size: 16px; font-weight: bold;
     cursor: pointer; transition: background-color 0.3s;
 }
-.owner-verify-button:hover { background-color: #0056b3; }
+.owner-verify-button:hover { background-color: #a1203c; }
 .modal-backdrop {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0,0,0,0.5); z-index: 1000;
