@@ -94,17 +94,41 @@
           </div>
 
           <!-- 3페이지: 약관 동의 -->
-          <div v-if="modalPage === 3">
-            <h4>개인정보 제공 동의</h4>
-            <div class="terms-box">
-              본인은 습득물 반환을 위해 개인정보 제공에 동의합니다. (예시 약관)
-            </div>
-            <label class="agree-checkbox">
-              <input type="checkbox" v-model="agreed" />
-              동의합니다
-            </label>
-          </div>
+          <!-- 3페이지: 약관 동의 -->
+<!-- 3페이지: 약관 동의 (프레임 제거, 줄바꿈, 이름 입력으로 변경) -->
+<div v-if="modalPage === 3">
+  <h4>개인정보 제공 동의</h4>
+  <div style="font-size: 1rem; padding: 0; margin: 0; white-space: pre-line;">
+    분실물 인수 서약서
 
+    본인은 아래 분실물에 대하여 본인의 소유임을 확인하고, 이에 따라 본 물품을 인수받습니다.<br>
+    또한 다음의 사항을 충분히 이해하고 이에 동의합니다.<br><br>
+
+    본인은 인수하는 물품이 본인의 소유임을 확인하며, 허위로 인수할 경우 민사상 손해배상 책임 및 형사처벌(절도, 점유이탈물횡령 등)의 대상이 될 수 있음을 인지하고 있습니다.<br>
+    <br>
+    타인의 물건임을 알고도 인수한 경우, 「형법」 제360조(점유이탈물횡령죄) 또는 기타 관련 법령에 의거하여 처벌될 수 있음을 인지하고 있습니다.<br>
+    <br>
+    본인은 인수와 관련하여 허위사실을 기재하거나, 타인의 물건을 본인의 것처럼 인수한 것이 밝혀질 경우, 해당 사건 관련 개인정보(성명, 전화번호, 이메일 등)가 수사기관(경찰 등)에 제공될 수 있음을 동의합니다. <br>
+    <br>
+    본인은 상기 내용을 모두 숙지하였으며, 사실과 다름없이 작성하였음을 서약합니다.
+  </div>
+  <div style="margin-top: 16px;">
+    <label>
+      서명:
+      <input
+        type="text"
+        v-model="inputName"
+        placeholder="이름 입력"
+      />
+    </label>
+  </div>
+  <div 
+    v-if="inputName && userName && inputName !== userName" 
+    style="color:red; font-size:0.9em;"
+  >
+    입력하신 이름이 본인 정보와 일치하지 않습니다.
+  </div>
+</div>
           <!-- 4페이지: QR코드 안내 (API로 받은 이미지) -->
           <div v-if="modalPage === 4" class="qr-page">
             <h4>잠금 해제 QR코드</h4>
@@ -138,18 +162,18 @@
             @click="goToTerms"
           >다음</button>
           <button
-            v-if="modalPage === 3"
-            :disabled="!agreed"
-            @click="goToQr"
-          >다음</button>
+  v-if="modalPage === 3"
+  :disabled="!inputName || !userName || inputName !== userName"
+  @click="goToQr"
+>다음</button>
         </div>
-      </div>
+      </div>  
     </div>
   </div>
 </template>
 
 <script>
-import { fetchFoundItemDetails, fetchMatchingItems } from '@/api/apiMethod';
+import { fetchFoundItemDetails, fetchMatchingItems, fetchUserName } from '@/api/apiMethod';
 import { formatDate, formatDetailDate, getImageUrl } from '@/utils/utils';
 
 export default {
@@ -162,7 +186,8 @@ export default {
       matchingItems: [],
       selectedMatchId: null,
       inputNumber: '',
-      agreed: false,
+      inputName: '', // 사용자가 입력하는 이름
+      userName: '',  // 서버에서 받아온 실제 이름
       qrImageUrl: '', // QR코드 이미지 URL
       qrCodeText: '', // QR코드에 담길 텍스트(예: URL)
     };
@@ -190,7 +215,8 @@ export default {
       this.modalPage = 1;
       this.selectedMatchId = null;
       this.inputNumber = '';
-      this.agreed = false;
+      this.inputName = '';
+      this.userName = '';
       this.qrImageUrl = '';
       this.qrCodeText = '';
       this.loadMatchingItems();
@@ -200,7 +226,8 @@ export default {
       this.matchingItems = [];
       this.selectedMatchId = null;
       this.inputNumber = '';
-      this.agreed = false;
+      this.inputName = '';
+      this.userName = '';
       this.modalPage = 1;
       this.qrImageUrl = '';
       this.qrCodeText = '';
@@ -215,27 +242,37 @@ export default {
       }
     },
     handlePage1Next() {
-      if (this.item.categoryId === 0 || this.item.categoryId === 2) {
-        this.modalPage = 2;
-      } else {
-        this.modalPage = 3;
-      }
-    },
+  if (this.item.categoryId === 0 || this.item.categoryId === 2) {
+    this.modalPage = 2;
+  } else {
+    this.modalPage = 3;
+    this.loadUserName(); 
+  }
+},
+
     goToTerms() {
       if (!this.inputNumber) {
         alert('번호를 입력해주세요.');
         return;
       }
       this.modalPage = 3;
+      this.loadUserName();
+    },
+    async loadUserName() {
+      
+      try {
+        this.userName = await fetchUserName();
+      } catch (error) {
+        alert('이름 정보를 불러오는 데 실패했습니다.');
+      }
     },
     async goToQr() {
-      if (!this.agreed) {
-        alert('약관에 동의해주세요.');
+      if (!this.userName || this.inputName !== this.userName) {
+        alert('이름이 일치하지 않습니다.');
         return;
       }
       // QR코드에 담을 텍스트(예: 분실물 상세 페이지 URL)
       this.qrCodeText = `${window.location.origin}/found-item/${this.item.id}`;
-      // 실제 QR코드 생성 API 엔드포인트와 파라미터로 교체
       const apiUrl = `https://api.qr-code-generator.com/v1/create?access-token=YOUR_ACCESS_TOKEN`;
       try {
         const response = await fetch(apiUrl, {
@@ -251,7 +288,6 @@ export default {
         });
         if (!response.ok) throw new Error('QR코드 생성 실패');
         const data = await response.json();
-        // 실제 API 응답에 맞게 아래 줄 수정
         this.qrImageUrl = data.url || data.qr_code_url;
         this.modalPage = 4;
       } catch (error) {
@@ -271,6 +307,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 .found-item-detail {
@@ -306,9 +343,15 @@ export default {
   display: flex; align-items: center; justify-content: center;
 }
 .modal-content {
-  background: #fff; border-radius: 8px; padding: 24px;
-  min-width: 320px; max-width: 90vw;
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  min-width: 320px;
+  max-width: 480px; /* 가로 넓이 제한 */
+  width: 100%;
+  box-sizing: border-box;
 }
+
 .modal-header { display: flex; justify-content: space-between; align-items: center; }
 .modal-close { font-size: 24px; border: none; background: none; cursor: pointer; }
 .modal-body { margin-top: 16px; }
@@ -316,7 +359,6 @@ export default {
 .matching-list li { margin-bottom: 10px; }
 .matching-list label { cursor: pointer; user-select: none; }
 .input-field { width: 100%; padding: 8px; margin-top: 5px; }
-.terms-box { height: 200px; border: 1px solid #ddd; padding: 10px; overflow-y: auto; margin: 15px 0; }
 .agree-checkbox { display: block; margin-top: 10px; }
 .modal-footer { display: flex; justify-content: flex-end; margin-top: 24px; gap: 10px; }
 .modal-footer button:disabled { opacity: 0.5; cursor: not-allowed; }

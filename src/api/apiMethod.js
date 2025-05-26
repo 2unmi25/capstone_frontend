@@ -461,3 +461,12 @@ export const fetchMatchingItems = async (id) => {
   const data = await response.json();
   return Array.isArray(data) ? data : [];
 };
+
+//유저 정보 페치
+export const fetchUserName = async () => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/check-name`, {
+    credentials: 'include', // 인증 필요 시
+  });
+  if (!response.ok) throw new Error('사용자 정보를 불러오는 데 실패했습니다.');
+  return await response.text(); 
+};
