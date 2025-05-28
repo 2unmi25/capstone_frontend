@@ -114,7 +114,7 @@
   </li>
 </ul>
 <!-- 페이지네이션 -->
-<div class="pagination" v-if="totalPostPages > 1" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+<div class="pagination" v-if="totalPostPages > 0" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
   <button @click="changePostPage(currentPostPage - 1)" :disabled="currentPostPage === 1">이전</button>
   <button
     v-for="page in totalPostPages"
@@ -145,7 +145,7 @@
     <span class="item-date">{{ formatDate(comment.createdAt) }}</span>
   </li>
 </ul>
-<div class="pagination" v-if="totalCommentPages > 1" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+<div class="pagination" v-if="totalCommentPages > 0" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
   <button @click="changeCommentPage(currentCommentPage - 1)" :disabled="currentCommentPage === 1">이전</button>
   <button
     v-for="page in totalCommentPages"
@@ -178,7 +178,7 @@
     <span class="item-date">{{ formatDate(item.time) }}</span>
   </li>
 </ul>
-<div class="pagination" v-if="totalLostItemPages > 1" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+<div class="pagination" v-if="totalLostItemPages > 0" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
   <button @click="changeLostItemPage(currentLostItemPage - 1)" :disabled="currentLostItemPage === 1">이전</button>
   <button
     v-for="page in totalLostItemPages"
@@ -241,6 +241,7 @@
         <button @click="changeInquiryPage(currentInquiryPage + 1)" :disabled="currentInquiryPage === totalInquiryPages">다음</button>
       </div>
     </div>
+    
     <p v-else>문의한 내역이 없습니다.</p>
   </div>
 </section>
