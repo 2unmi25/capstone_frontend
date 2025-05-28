@@ -102,12 +102,30 @@
       <section v-if="selectedMenu === 'mypost'" class="mypost-list">
         <div class="form-container">
           <h2>내가 쓴 글</h2>
-          <ul>
-            <li v-for="post in myPosts" :key="post.id" @click="$router.push(`/lost-items/${post.id}`)"
-    style="cursor:pointer">
-              {{ post.title }}
-            </li>
-          </ul>
+          <ul class="item-list">
+  <li
+    v-for="post in pagedPosts"
+    :key="post.id"
+    class="item-row"
+    @click="$router.push(`/lost-items/${post.id}`)"
+  >
+    <span class="item-title">{{ post.title }}</span>
+    <span class="item-date">{{ formatDate(post.createdAt) }}</span>
+  </li>
+</ul>
+<!-- 페이지네이션 -->
+<div class="pagination" v-if="totalPostPages > 1" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+  <button @click="changePostPage(currentPostPage - 1)" :disabled="currentPostPage === 1">이전</button>
+  <button
+    v-for="page in totalPostPages"
+    :key="page"
+    @click="changePostPage(page)"
+    :class="{active: currentPostPage === page}"
+  >
+    {{ page }}
+  </button>
+  <button @click="changePostPage(currentPostPage + 1)" :disabled="currentPostPage === totalPostPages">다음</button>
+</div>
           <p v-if="myPosts.length === 0">작성한 글이 없습니다.</p>
         </div>
       </section>
@@ -116,11 +134,31 @@
       <section v-if="selectedMenu === 'mycomment'" class="mycomment-list">
         <div class="form-container">
           <h2>내가 쓴 댓글</h2>
-          <ul>
-            <li v-for="comment in myComments" :key="comment.id">
-              {{ comment.content }} ({{ comment.createdAt }})
-            </li>
-          </ul>
+          <ul class="item-list">
+  <li
+    v-for="comment in pagedComments"
+    :key="comment.id"
+    class="item-row"
+    @click="$router.push(`/lost-items/${comment.postId}`)"
+  >
+    <span class="item-content">{{ comment.content }}</span>
+    <span class="item-date">{{ formatDate(comment.createdAt) }}</span>
+  </li>
+</ul>
+<div class="pagination" v-if="totalCommentPages > 1" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+  <button @click="changeCommentPage(currentCommentPage - 1)" :disabled="currentCommentPage === 1">이전</button>
+  <button
+    v-for="page in totalCommentPages"
+    :key="page"
+    @click="changeCommentPage(page)"
+    :class="{active: currentCommentPage === page}"
+  >
+    {{ page }}
+  </button>
+  <button @click="changeCommentPage(currentCommentPage + 1)" :disabled="currentCommentPage === totalCommentPages">다음</button>
+</div>
+
+
           <p v-if="myComments.length === 0">작성한 댓글이 없습니다.</p>
         </div>
       </section>
@@ -129,12 +167,31 @@
       <section v-if="selectedMenu === 'myLostItem'" class="mylostitem-list">
         <div class="form-container">
           <h2>내 분실물</h2>
-          <ul>
-            <li v-for="item in myLostItems" :key="item.id" @click="$router.push(`/mylost-items/${item.id}`)"
-  style="cursor:pointer">
-              {{ item.name }} ({{ item.time }})
-            </li>
-          </ul>
+          <ul class="item-list">
+  <li
+    v-for="item in pagedLostItems"
+    :key="item.id"
+    class="item-row"
+    @click="$router.push(`/mylost-items/${item.id}`)"
+  >
+    <span class="item-title">{{ item.name }}</span>
+    <span class="item-date">{{ formatDate(item.time) }}</span>
+  </li>
+</ul>
+<div class="pagination" v-if="totalLostItemPages > 1" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+  <button @click="changeLostItemPage(currentLostItemPage - 1)" :disabled="currentLostItemPage === 1">이전</button>
+  <button
+    v-for="page in totalLostItemPages"
+    :key="page"
+    @click="changeLostItemPage(page)"
+    :class="{active: currentLostItemPage === page}"
+  >
+    {{ page }}
+  </button>
+  <button @click="changeLostItemPage(currentLostItemPage + 1)" :disabled="currentLostItemPage === totalLostItemPages">다음</button>
+</div>
+
+
           <p v-if="myLostItems.length === 0">등록한 분실물이 없습니다.</p>
         </div>
        
@@ -142,25 +199,51 @@
 
       <!-- 내가 문의한 내역 -->
       <section v-if="selectedMenu === 'inquiries'" class="myinquiries-list">
-        <div class="form-container">
-          <h2>내가 문의한 내역</h2>
-          <!-- MyPage.vue -->
-<div 
-  v-for="inquiry in myInquiries" 
-  :key="inquiry.id"
-  class="inquiry-item"
-  @click="$router.push(`/qna/${inquiry.id}`)"
-  style="cursor:pointer"
->
-  <span>{{ inquiry.title }}</span>
-  <span :class="{'status-answered': inquiry.answered, 'status-pending': !inquiry.answered}">
-    {{ inquiry.answered ? '답변완료' : '처리중' }}
-  </span>
-</div>
-
-          <p v-if="myInquiries.length === 0">문의한 내역이 없습니다.</p>
+  <div class="form-container">
+    <h2>내가 문의한 내역</h2>
+    <div v-if="pagedInquiries.length > 0">
+      <div
+        v-for="inquiry in pagedInquiries"
+        :key="inquiry.id"
+        class="accordion-item"
+      >
+        <div
+          class="accordion-header"
+          @click="toggleAccordion(inquiry.id)"
+          :style="{cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', borderBottom: '1px solid #eee'}"
+        >
+          <span>{{ inquiry.title }}</span>
+          <span :class="{'status-answered': inquiry.answered, 'status-pending': !inquiry.answered}">
+            {{ inquiry.answered ? '답변완료' : '처리중' }}
+          </span>
         </div>
-      </section>
+        <div
+          v-if="openAccordionId === inquiry.id"
+          class="accordion-body"
+          :style="{background: '#f9f9f9', padding: '16px'}"
+        >
+          <div><strong>문의 내용:</strong> {{ inquiry.content }}</div>
+          <div v-if="inquiry.answer"><strong>답변:</strong> {{ inquiry.answer }}</div>
+          <div v-else><em>아직 답변이 등록되지 않았습니다.</em></div>
+        </div>
+      </div>
+      <!-- 페이지네이션 -->
+      <div class="pagination" style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+        <button @click="changeInquiryPage(currentInquiryPage - 1)" :disabled="currentInquiryPage === 1">이전</button>
+        <button
+          v-for="page in totalInquiryPages"
+          :key="page"
+          @click="changeInquiryPage(page)"
+          :class="{active: currentInquiryPage === page}"
+        >
+          {{ page }}
+        </button>
+        <button @click="changeInquiryPage(currentInquiryPage + 1)" :disabled="currentInquiryPage === totalInquiryPages">다음</button>
+      </div>
+    </div>
+    <p v-else>문의한 내역이 없습니다.</p>
+  </div>
+</section>
     </div>
   </div>
 </template>
@@ -188,7 +271,46 @@ export default {
       myComments: [],
       myLostItems: [],
       myInquiries: [],
+      openAccordionId: null,
+      currentPostPage: 1,
+    postsPerPage: 5,
+    currentCommentPage: 1,
+    commentsPerPage: 5,
+    currentLostItemPage: 1,
+    lostItemsPerPage: 5,
+      currentInquiryPage: 1,
+      inquiriesPerPage: 5,
     };
+  },
+  computed: {
+    totalPostPages() {
+    return Math.ceil(this.myPosts.length / this.postsPerPage);
+  },
+  pagedPosts() {
+    const start = (this.currentPostPage - 1) * this.postsPerPage;
+    return this.myPosts.slice(start, start + this.postsPerPage);
+  },
+  totalCommentPages() {
+    return Math.ceil(this.myComments.length / this.commentsPerPage);
+  },
+  pagedComments() {
+    const start = (this.currentCommentPage - 1) * this.commentsPerPage;
+    return this.myComments.slice(start, start + this.commentsPerPage);
+  },
+  totalLostItemPages() {
+    return Math.ceil(this.myLostItems.length / this.lostItemsPerPage);
+  },
+  pagedLostItems() {
+    const start = (this.currentLostItemPage - 1) * this.lostItemsPerPage;
+    return this.myLostItems.slice(start, start + this.lostItemsPerPage);
+  },
+    totalInquiryPages() {
+      return Math.ceil(this.myInquiries.length / this.inquiriesPerPage);
+    },
+    pagedInquiries() {
+      const start = (this.currentInquiryPage - 1) * this.inquiriesPerPage;
+      return this.myInquiries.slice(start, start + this.inquiriesPerPage);
+    },
   },
   methods: {
     selectMenu(menu) {
@@ -222,14 +344,38 @@ export default {
         alert(e.message);
       }
     },
+    
+    toggleAccordion(id) {
+      this.openAccordionId = this.openAccordionId === id ? null : id;
+    },
+    changePostPage(page) {
+    if (page < 1 || page > this.totalPostPages) return;
+    this.currentPostPage = page;
+  },
+  changeCommentPage(page) {
+    if (page < 1 || page > this.totalCommentPages) return;
+    this.currentCommentPage = page;
+  },
+  changeLostItemPage(page) {
+    if (page < 1 || page > this.totalLostItemPages) return;
+    this.currentLostItemPage = page;
+  },
+    changeInquiryPage(page) {
+      if (page < 1 || page > this.totalInquiryPages) return;
+      this.currentInquiryPage = page;
+      this.openAccordionId = null; // 페이지 바뀌면 펼침 초기화
+    },
     async loadMyInquiries() {
       try {
         const data = await fetchMyInquiries();
         this.myInquiries = data.content || data;
+        this.currentInquiryPage = 1;
+        this.openAccordionId = null;
       } catch (e) {
         alert(e.message);
       }
     },
+  
     async updateInfo() {
       try {
         await updateUserInfo(this.userInfo);
@@ -253,6 +399,10 @@ export default {
         alert(error.message || "회원 탈퇴 중 문제가 발생했습니다.");
       }
     },
+    formatDate(dateStr) {
+    if (!dateStr) return '';
+    return dateStr.split('T')[0];
+  },
   },
 };
 </script>
@@ -315,16 +465,42 @@ export default {
   display: flex; /* 중앙 배치 */
   justify-content: center; /* 가로 중앙 정렬 */
 }
+.mypost-list{
+  padding: 40px;
+  flex-grow: 1; /* 남은 공간 차지 */
+  display: flex; /* 중앙 배치 */
+  justify-content: center; /* 가로 중앙 정렬 */
+}
+.mylostitem-list{
+  padding: 40px;
+  flex-grow: 1; /* 남은 공간 차지 */
+  display: flex; /* 중앙 배치 */
+  justify-content: center; /* 가로 중앙 정렬 */
+}
+.mycomment-list{
+  padding: 40px;
+  flex-grow: 1; /* 남은 공간 차지 */
+  display: flex; /* 중앙 배치 */
+  justify-content: center; /* 가로 중앙 정렬 */
+}
+.myinquiries-list{
+  padding: 40px;
+  flex-grow: 1; /* 남은 공간 차지 */
+  display: flex; /* 중앙 배치 */
+  justify-content: center; /* 가로 중앙 정렬 */
+}
 
 /* 폼 컨테이너 */
 .form-container {
-  width: calc(100% - 40px); /* 양쪽 여백 포함 너비 */
-  max-width: 400px; /* 최대 너비 제한 */
-  padding: 20px; /* 내부 여백 */
-  border-radius: 10px; /* 모서리 둥글게 */
-  background-color: #ffffff; /* 흰색 배경 */
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px; /* 그림자 추가 */
+  width: 1280px;           /* 전체 폭 */
+  max-width: 800px;      /* 너무 넓지 않게 제한 (원하는 크기로 조절) */
+  margin: 32px auto;     /* 위아래 여백, 좌우 자동(가운데 정렬) */
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  padding: 32px 24px;
 }
+  
 
 .form-container h2 {
   text-align: center;
@@ -426,5 +602,47 @@ export default {
   display: inline-block;
 }
 
+/* 리스트 전체 스타일 */
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* 각 항목을 한 줄로, 양쪽 정렬 */
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f1f1;
+  cursor: pointer;
+  transition: background 0.18s;
+  font-size: 16px;
+}
+
+/* 마우스 오버 시 배경색 */
+.item-row:hover {
+  background: #f8f9fa;
+}
+
+/* 제목/내용 부분 */
+.item-title, .item-content {
+  font-weight: 500;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 60%;
+}
+
+/* 날짜/시간 부분 */
+.item-date {
+  color: #888;
+  font-size: 14px;
+  min-width: 110px;
+  text-align: right;
+  margin-left: 10px;
+}
 
 </style>
