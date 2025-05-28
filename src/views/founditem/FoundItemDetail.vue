@@ -46,29 +46,43 @@
           <div v-if="modalPage === 1">
             <p>아래 목록에서 본인의 분실물과 일치하는 항목을 선택해주세요.</p>
             <ul class="matching-list">
-              <li v-for="matchItem in matchingItems" :key="matchItem.id">
-                <label>
-                  <input
-                    type="radio"
-                    name="matchingItem"
-                    :value="matchItem.id"
-                    v-model="selectedMatchId"
-                  />
-                  {{ matchItem.name }}
-                </label>
-              </li>
-              <li>
-                <label>
-                  <input
-                    type="radio"
-                    name="matchingItem"
-                    value="no-match"
-                    v-model="selectedMatchId"
-                  />
-                  매칭된 나의 분실물이 없습니다.
-                </label>
-              </li>
-            </ul>
+  <li v-for="matchItem in matchingItems" :key="matchItem.id">
+    <label
+      style="display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer;"
+    >
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <img
+          :src="matchItem.imageUrl"
+          alt="분실물 사진"
+          style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; background: #eee;"
+        />
+        <span>{{ matchItem.name }}</span>
+      </div>
+      <!-- 체크박스 (한 번에 한 개만 선택) -->
+      <input
+        type="checkbox"
+        :checked="selectedMatchId === matchItem.id"
+        @change="selectedMatchId = matchItem.id"
+        style="width: 22px; height: 22px;"
+      />
+    </label>
+  </li>
+  <li>
+    <label
+      style="display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer;"
+    >
+      <span>매칭된 나의 분실물이 없습니다.</span>
+      <input
+        type="checkbox"
+        :checked="selectedMatchId === 'no-match'"
+        @change="selectedMatchId = 'no-match'"
+        style="width: 22px; height: 22px;"
+      />
+    </label>
+  </li>
+</ul>
+
+
           </div>
 
           <!-- 2페이지: 일련번호/카드번호 입력 (카테고리 0, 2 전용) -->
