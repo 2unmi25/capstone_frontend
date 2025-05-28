@@ -235,7 +235,9 @@ export default {
     async loadMatchingItems() {
       try {
         const id = this.$route.params.id;
-        this.matchingItems = await fetchMatchingItems(id);
+        const result = await fetchMatchingItems(id);
+        this.matchingItems = result.content;
+        console.log('매칭 아이템:', this.matchingItems);
       } catch (error) {
         alert(error.message);
         this.matchingItems = [];

@@ -459,7 +459,7 @@ export const fetchMatchingItems = async (id) => {
   });
   if (!response.ok) throw new Error('매칭 목록을 불러오는 중 오류가 발생했습니다.');
   const data = await response.json();
-  return Array.isArray(data) ? data : [];
+  return data;
 };
 
 //유저 정보 페치
