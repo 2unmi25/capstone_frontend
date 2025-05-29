@@ -2,7 +2,7 @@
   <div id="app">
     <div class="container">
       <!-- 헤더 -->
-      <TempHeader />
+      <TempHeader v-if="showHeaderFooter"/>
 
       <!-- 라우터 뷰: 현재 경로에 따라 컴포넌트를 렌더링 -->
       <main class="main-content">
@@ -10,7 +10,7 @@
       </main>
 
       <!-- 푸터 -->
-      <TempFooter />
+      <TempFooter v-if="showHeaderFooter" />
     </div>
   </div>
 </template>
@@ -29,6 +29,11 @@ export default {
     // 새로고침 시 로그인 상태 복구
     this.$store.dispatch('fetchUserIfLoggedIn');
   },
+  computed: {
+    showHeaderFooter() {
+      return !this.$route.path.startsWith('/kiosk');
+    }
+  }
 };
 </script>
 

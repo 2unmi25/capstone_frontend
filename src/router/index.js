@@ -14,6 +14,9 @@ import QnaDetail from '../views/FAQ/InquiryDetail.vue'
 import EditLostPost from '../views/lostitem/EditLostPost.vue';
 import MyLostItemDetails from '../views/lostitem/MyLostItemDetail.vue';
 import AdminPage from '../views/admin/AdminPage.vue';
+import KioskHome from '@/views/Kiosk/KioskHome.vue';
+import KioskFind from '@/views/Kiosk/KioskFind.vue';
+import KioskPut from '@/views/Kiosk/KioskPut.vue';
 
 const routes = [
   { path: '/', name: 'home', component: MainHome },
@@ -31,6 +34,9 @@ const routes = [
   { path: '/lost-items/:id/edit', component: EditLostPost },
   { path: '/mylost-items/:id', component: MyLostItemDetails },
   {path: '/admin', component: AdminPage},
+  {path: '/kiosk', component: KioskHome},
+  {path: '/kiosk/find', component: KioskFind},
+  {path: '/kiosk/put', component: KioskPut}
 ];
 
 const router = createRouter({
