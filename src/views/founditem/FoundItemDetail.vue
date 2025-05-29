@@ -86,26 +86,32 @@
           </div>
 
           <!-- 2페이지: 일련번호/카드번호 입력 (카테고리 0, 2 전용) -->
-          <div v-if="modalPage === 2">
-            <div v-if="item.categoryId === 0">
-              <label>일련번호를 입력해주세요</label>
-              <input
-                v-model="inputNumber"
-                type="text"
-                placeholder="예) ABC-1234"
-                class="input-field"
-              />
-            </div>
-            <div v-else-if="item.categoryId === 2">
-              <label>카드번호를 입력해주세요</label>
-              <input
-                v-model="inputNumber"
-                type="text"
-                placeholder="예) 1234-5678-9012-3456"
-                class="input-field"
-              />
-            </div>
-          </div>
+<div v-if="modalPage === 2">
+  <div v-if="item.categoryId === 0">
+    <label>일련번호를 입력해주세요</label>
+    <input
+      v-model="inputNumber"
+      type="text"
+      placeholder="예) ABC-1234"
+      class="input-field"
+    />
+  </div>
+  <div v-else-if="item.categoryId === 2">
+    <label>카드번호를 입력해주세요</label>
+    <input
+      v-model="inputNumber"
+      type="text"
+      placeholder="예) 1234-5678-9012-3456"
+      class="input-field"
+    />
+  </div>
+  <!-- 확인 버튼 및 결과 메시지 -->
+  <button @click="checkIdentifier" :disabled="!inputNumber">확인</button>
+  <div v-if="identifierChecked">
+    <span v-if="isIdentifierMatched" style="color:green;">번호가 일치합니다.</span>
+    <span v-else style="color:red;">번호가 일치하지 않습니다.</span>
+  </div>
+</div>
 
           <!-- 3페이지: 약관 동의 -->
           <!-- 3페이지: 약관 동의 -->
@@ -162,25 +168,26 @@
           </div>
         </div>
 
-        <div class="modal-footer">
-          <button @click="closeModal">닫기</button>
-          <button v-if="modalPage > 1 && modalPage < 4" @click="goPrevPage">이전</button>
-          <button
-            v-if="modalPage === 1"
-            :disabled="!selectedMatchId"
-            @click="handlePage1Next"
-          >다음</button>
-          <button
-            v-if="modalPage === 2"
-            :disabled="!inputNumber"
-            @click="goToTerms"
-          >다음</button>
-          <button
-  v-if="modalPage === 3"
-  :disabled="!inputName || !userName || inputName !== userName"
-  @click="goToQr"
->다음</button>
-        </div>
+        <!-- 모달 하단 버튼 -->
+<div class="modal-footer">
+  <button @click="closeModal">닫기</button>
+  <button v-if="modalPage > 1 && modalPage < 4" @click="goPrevPage">이전</button>
+  <button
+    v-if="modalPage === 1"
+    :disabled="!selectedMatchId"
+    @click="handlePage1Next"
+  >다음</button>
+  <button
+    v-if="modalPage === 2"
+    :disabled="!isIdentifierMatched"
+    @click="goToTerms"
+  >다음</button>
+  <button
+    v-if="modalPage === 3"
+    :disabled="!inputName || !userName || inputName !== userName"
+    @click="goToQr"
+  >다음</button>
+</div>
       </div>  
     </div>
   </div>
@@ -200,6 +207,7 @@ export default {
       matchingItems: [],
       selectedMatchId: null,
       inputNumber: '',
+      identifierChecked: false,
       inputName: '', // 사용자가 입력하는 이름
       userName: '',  // 서버에서 받아온 실제 이름
       qrImageUrl: '', // QR코드 이미지 URL
@@ -229,6 +237,7 @@ export default {
       this.modalPage = 1;
       this.selectedMatchId = null;
       this.inputNumber = '';
+      this.identifierChecked = false;
       this.inputName = '';
       this.userName = '';
       this.qrImageUrl = '';
@@ -240,6 +249,7 @@ export default {
       this.matchingItems = [];
       this.selectedMatchId = null;
       this.inputNumber = '';
+      this.identifierChecked = false;
       this.inputName = '';
       this.userName = '';
       this.modalPage = 1;
@@ -265,12 +275,11 @@ export default {
     this.loadUserName(); 
   }
 },
-
+checkIdentifier() {
+      this.identifierChecked = true;
+    },
     goToTerms() {
-      if (!this.inputNumber) {
-        alert('번호를 입력해주세요.');
-        return;
-      }
+      
       this.modalPage = 3;
       this.loadUserName();
     },
