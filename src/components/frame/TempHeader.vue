@@ -3,23 +3,23 @@
     <div class="header-content">
       <div class="left-section">
         <img src="@/assets/finder.png" alt="Logo" class="logo" @click="$router.push('/')" />
-        <input type="text" placeholder="검색어를 입력하세요" class="search-bar" />
+       
       </div>
       <div class="right-section">
-       <div class="notification-wrapper" @click.stop="toggleNotifications">
-          <span class="notification-icon">🔔</span>
-          <span v-if="unreadCount" class="notification-badge">{{ unreadCount }}</span>
-          
-          <!-- 알림 센터 드롭다운 -->
-          <transition name="slide-fade">
-            <NotificationCenter 
-              v-if="showNotifications"
-              :notifications="filteredNotifications"
-              @close="showNotifications = false"
-              class="notification-dropdown"
-            />
-          </transition>
-        </div>
+      <div class="notification-wrapper" ref="notiWrap" @click.stop="toggleNotifications">
+        <span class="notification-icon">🔔</span>
+        <span v-if="unreadCount" class="notification-badge">{{ unreadCount }}</span>
+        <!-- 알림 드롭다운/팝오버 -->
+        <NotificationCenter
+          v-if="showNotifications"
+          :notifications="filteredNotifications"
+          @read="markRead"
+          @close="showNotifications = false"
+          class="notification-dropdown"
+          :style="dropdownStyle"
+        />
+      </div>
+       
         <!-- 로그인 상태에 따라 버튼 변경 -->
         <button v-if="isLoggedIn" @click="logout" class="login-btn">로그아웃</button>
         <button v-else @click="$router.push('/login')" class="login-btn">로그인</button>
@@ -167,4 +167,17 @@ toggleNotifications() {
   border-top: 1px solid #ddd; /* 얇은 구분선 */
 }
 
+/* 알림창 */
+.notification-wrapper {
+  position: relative;
+  display: inline-block;
+}
+.notification-dropdown {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  z-index: 1000;
+  min-width: 350px;
+  max-width: 400px;
+}
 </style>
