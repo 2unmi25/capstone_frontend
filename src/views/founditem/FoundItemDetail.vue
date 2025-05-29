@@ -218,6 +218,14 @@ export default {
     const id = this.$route.params.id;
     this.fetchItemDetails(id);
   },
+  computed: {
+  isIdentifierMatched() {
+    return this.identifierChecked && (
+      this.inputNumber === this.item.identifier 
+    );
+  }
+},
+
   methods: {
     async fetchItemDetails(id) {
       this.isLoading = true;
@@ -276,8 +284,17 @@ export default {
   }
 },
 checkIdentifier() {
-      this.identifierChecked = true;
-    },
+  // 실제 아이템의 번호와 입력값 비교
+  if (this.item.categoryId === 0) {
+    this.isIdentifierMatched = 
+      this.inputNumber === this.item.identifier; // 실제 필드명 확인 필요
+  } else if (this.item.categoryId === 2) {
+    this.isIdentifierMatched = 
+      this.inputNumber === this.item.identifier; // 실제 필드명 확인 필요
+  }
+  this.identifierChecked = true;
+},
+
     goToTerms() {
       
       this.modalPage = 3;
@@ -292,34 +309,39 @@ checkIdentifier() {
       }
     },
     async goToQr() {
-      if (!this.userName || this.inputName !== this.userName) {
-        alert('이름이 일치하지 않습니다.');
-        return;
-      }
-      // QR코드에 담을 텍스트(예: 분실물 상세 페이지 URL)
-      this.qrCodeText = `${window.location.origin}/found-item/${this.item.id}`;
-      const apiUrl = `https://api.qr-code-generator.com/v1/create?access-token=YOUR_ACCESS_TOKEN`;
-      try {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            frame_name: "no-frame",
-            qr_code_text: this.qrCodeText,
-            image_format: "SVG"
-          })
-        });
-        if (!response.ok) throw new Error('QR코드 생성 실패');
-        const data = await response.json();
-        this.qrImageUrl = data.url || data.qr_code_url;
-        this.modalPage = 4;
-      } catch (error) {
-        alert('QR코드 생성 중 오류가 발생했습니다.');
-        this.qrImageUrl = '';
-      }
-    },
+  if (!this.userName || this.inputName !== this.userName) {
+    alert('이름이 일치하지 않습니다.');
+    return;
+  }
+  // QR코드에 담을 텍스트(예: 분실물 상세 페이지 URL)
+  this.qrCodeText = `${window.location.origin}/found-item/${this.item.id}`;
+
+  try {
+    // Spring Boot 서버로 QR 코드 발급 요청
+    const response = await fetch('http://localhost:8081/api/qr', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+        // 필요하다면 인증 토큰 추가
+        // 'Authorization': `Bearer ${yourAccessToken}`
+      },
+      credentials: 'include', // 세션/쿠키 인증 사용 시
+      body: JSON.stringify({
+        text: this.qrCodeText // IssueQrRequest DTO에 맞게 필드 작성
+      })
+    });
+
+    if (!response.ok) throw new Error('QR코드 생성 실패');
+    // 서버는 image/png로 바이너리 응답을 반환함
+    const blob = await response.blob();
+    this.qrImageUrl = URL.createObjectURL(blob);
+    this.modalPage = 4;
+  } catch (error) {
+    alert('QR코드 생성 중 오류가 발생했습니다.');
+    this.qrImageUrl = '';
+  }
+},
+
     goPrevPage() {
       if (this.modalPage === 4) {
         this.modalPage = 3;
