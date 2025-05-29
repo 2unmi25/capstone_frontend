@@ -97,48 +97,26 @@
     
             <!-- Step 3: 위치 및 날짜 입력 -->
     
-            <section v-if="currentStep === 3" class="modal-body">
-    
-                <div class="form-group">
-    
-                    <label>장소 선택</label>
-    
-                    <select v-model.number="selectedPlaceId">
-  <option disabled value="">장소를 선택하세요</option>
-  <option v-for="place in places" :key="place.id" :value="Number(place.id)">
-    {{ place.name }}
-  </option>
-</select>
+            <!-- Step 3: 위치 및 날짜 입력 -->
+<section v-if="currentStep === 3" class="modal-body">
+    <div class="form-group">
+        <label>장소 선택 (복수 선택 가능)</label>
+        <div v-for="place in places" :key="place.id" class="checkbox-group">
+            <input
+                type="checkbox"
+                :id="'place-' + place.id"
+                :value="place.id"
+                v-model="form.placeIds"
+            />
+            <label :for="'place-' + place.id">{{ place.name }}</label>
+        </div>
+    </div>
 
-    
-                </div>
-    
-                <div class="form-group">
-    
-                    <label>위도</label>
-    
-                    <input v-model.number="form.latitude" type="number" />
-    
-                </div>
-    
-                <div class="form-group">
-    
-                    <label>경도</label>
-    
-                    <input v-model.number="form.longitude" type="number" />
-    
-                </div>
-    
-                <div class="form-group">
-    
-                    <label>분실 날짜</label>
-    
-                    <input v-model="form.time" type="date" />
-    
-                </div>
-    
-            </section>
-    
+    <div class="form-group">
+        <label>분실 날짜</label>
+        <input v-model="form.time" type="date" />
+    </div>
+</section>
     
     
     
@@ -180,15 +158,12 @@ export default {
             uploadedImageUrls: [],
             form: {
                 name: "",
-                categoryId: 1, // 숫자로 변경 (v-model.number 사용)
+                categoryId: 1,
                 description: "",
-                latitude: null,
-                longitude: null,
                 time: "",
-                placeIds: [] // 추가!
+                placeIds: [] // 복수 선택용 배열
             },
-            places: [], // 장소 목록
-            selectedPlaceId: null // 선택한 장소 id
+            places: [] // 장소 목록
         };
     },
     created() {
@@ -201,48 +176,36 @@ export default {
             this.file = file;
             this.imagePreview = URL.createObjectURL(file);
         },
-
         async uploadImage() {
-  if (!this.file) return alert("이미지를 선택해주세요.");
-  try {
-    const result = await uploadLostItemImage(this.file);
-    this.uploadedImageUrls = result; // 배열로 저장
-    this.nextStep();
-  } catch (err) {
-    alert("이미지 업로드 실패");
-  }
-},
-
-
-
+            if (!this.file) return alert("이미지를 선택해주세요.");
+            try {
+                const result = await uploadLostItemImage(this.file);
+                this.uploadedImageUrls = result; // 배열로 저장
+                this.nextStep();
+            } catch (err) {
+                alert("이미지 업로드 실패");
+            }
+        },
         nextStep() {
-  if (this.currentStep === 1 && (!this.uploadedImageUrls || this.uploadedImageUrls.length === 0)) {
-    return alert("이미지를 먼저 업로드해주세요.");
-  }
-  this.currentStep++;
-},
-
+            if (this.currentStep === 1 && (!this.uploadedImageUrls || this.uploadedImageUrls.length === 0)) {
+                return alert("이미지를 먼저 업로드해주세요.");
+            }
+            this.currentStep++;
+        },
         prevStep() {
             this.currentStep--;
         },
-
         async registerItem() {
-            // 장소 선택 체크 및 placeIds 세팅
-            if (this.selectedPlaceId == null || this.selectedPlaceId === "") {
-  alert("장소를 선택해주세요.");
-  return;
-}
-
-
-            this.form.placeIds = [this.selectedPlaceId];
-
+            // 장소 복수 선택 체크
+            if (!this.form.placeIds || this.form.placeIds.length === 0) {
+                alert("장소를 1개 이상 선택해주세요.");
+                return;
+            }
             try {
                 // 1. 분실물 등록
                 const savedItem = await registerLostItem(this.form);
-
                 // 2. 이미지 연결 (배열로 넘기기)
                 await registerLostItemImage(savedItem.id, this.uploadedImageUrls);
-
                 alert("등록 완료!");
                 this.$emit("close");
                 this.$emit("item-added");
@@ -250,8 +213,6 @@ export default {
                 alert("등록 실패: " + err.message);
             }
         },
-
-
         async fetchPlaces() {
             try {
                 const response = await fetch('http://localhost:8081/api/places');
@@ -261,7 +222,6 @@ export default {
                 alert(error.message);
             }
         },
-
         closeModal() {
             this.currentStep = 1;
             this.$emit("close");
@@ -269,7 +229,6 @@ export default {
     },
 };
 </script>
-
 
 <style scoped>
 .modal-body.step2 {
@@ -340,5 +299,14 @@ export default {
     border: none;
     font-size: 1.4em;
     cursor: pointer;
+}
+
+.checkbox-group {
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+}
+.checkbox-group label {
+    margin-left: 6px;
 }
 </style>
