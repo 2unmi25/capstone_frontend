@@ -327,7 +327,8 @@ checkIdentifier() {
       },
       credentials: 'include', // 세션/쿠키 인증 사용 시
       body: JSON.stringify({
-        text: this.qrCodeText // IssueQrRequest DTO에 맞게 필드 작성
+        text: this.qrCodeText, // IssueQrRequest DTO에 맞게 필드 작성
+        itemId: this.item.id,
       })
     });
 

@@ -1,20 +1,18 @@
-<!-- src/components/NotificationCenter.vue -->
 <template>
-  <div class="notification-wrapper">
+  <div class="notification-center" @click.stop>
     <div class="notification-filter">
       <button 
         v-for="btn in filterButtons" 
         :key="btn.type"
         :class="{ active: selectedFilter === btn.type }"
-        @click="selectedFilter = btn.type"
+        @click="changeFilter(btn.type)"
       >
         {{ btn.label }}
       </button>
     </div>
-
     <div class="notification-list">
       <div 
-        v-for="notification in filteredNotifications"
+        v-for="notification in notifications"
         :key="notification.id"
         class="notification-item"
         :class="notification.type"
@@ -22,6 +20,7 @@
       >
         <div class="notification-icon">
           <span v-if="notification.type === 'AI_MATCH'">🤖</span>
+          <span v-else-if="notification.type === 'KEYWORD'">🔎</span>
           <span v-else>🔔</span>
         </div>
         <div class="notification-content">
@@ -29,59 +28,73 @@
           <p>{{ notification.message }}</p>
           <time>{{ formatDate(notification.timestamp) }}</time>
         </div>
+        <span v-if="!notification.read" class="unread-dot"></span>
+      </div>
+      <div v-if="notifications && notifications.length === 0" class="notification-empty">
+        알림이 없습니다.
       </div>
     </div>
+    <button class="close-btn" @click="$emit('close')">닫기</button>
   </div>
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
-  props: ['notifications'],
+  name: 'NotificationCenter',
   data() {
     return {
-      selectedFilter: 'ALL',
+      selectedFilter: 'AI_MATCH',
       filterButtons: [
-        { type: 'ALL', label: '전체' },
         { type: 'AI_MATCH', label: 'AI 매칭' },
         { type: 'KEYWORD', label: '키워드' }
       ]
-    }
+    };
   },
   computed: {
-    filteredNotifications() {
-      if (this.selectedFilter === 'ALL') return this.notifications
-      return this.notifications.filter(n => n.type === this.selectedFilter)
-    }
+    ...mapState('notifications', ['notifications'])
   },
   methods: {
     formatDate(timestamp) {
-  return new Date(timestamp).toLocaleString();
-},
+      return new Date(timestamp).toLocaleString();
+    },
     handleNotificationClick(notification) {
       if (notification.link) {
-        this.$router.push(notification.link)
+        this.$router.push(notification.link);
       }
-      this.$emit('read', notification.id)
+      this.$store.dispatch('notifications/markRead', notification.id);
+      this.$emit('read', notification.id);
+    },
+    changeFilter(type) {
+      this.selectedFilter = type;
+      this.$store.dispatch('notifications/fetchNotifications', type);
     }
+  },
+  created() {
+    this.$store.dispatch('notifications/fetchNotifications', this.selectedFilter);
   }
-}
+};
 </script>
 
 <style scoped>
-.notification-wrapper {
-  width: 400px;
+/* ... 기존 스타일 동일 ... */
+.notification-center {
   background: white;
   border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  padding: 0;
+  min-width: 350px;
+  max-width: 400px;
+  position: relative;
+  z-index: 1001;
 }
-
 .notification-filter {
   display: flex;
   gap: 8px;
   padding: 12px;
   border-bottom: 1px solid #eee;
 }
-
 .notification-filter button {
   padding: 8px 16px;
   border-radius: 20px;
@@ -89,60 +102,79 @@ export default {
   background: white;
   cursor: pointer;
 }
-
 .notification-filter button.active {
   background: #007bff;
   color: white;
   border-color: #007bff;
 }
-
 .notification-list {
-  max-height: 500px;
+  max-height: 400px;
   overflow-y: auto;
+  padding: 0 8px;
 }
-
 .notification-item {
   display: flex;
   gap: 16px;
-  padding: 16px;
+  padding: 16px 0;
   border-bottom: 1px solid #eee;
   cursor: pointer;
+  align-items: center;
+  position: relative;
   transition: background 0.2s;
 }
-
 .notification-item:hover {
   background: #f8f9fa;
 }
-
 .notification-icon {
   font-size: 24px;
 }
-
 .notification-content {
   flex: 1;
 }
-
 .notification-content h4 {
   margin: 0 0 8px;
   font-size: 14px;
 }
-
 .notification-content p {
   margin: 0 0 4px;
   font-size: 13px;
   color: #666;
 }
-
 .notification-content time {
   font-size: 12px;
   color: #999;
 }
-
 .AI_MATCH {
   border-left: 4px solid #4CAF50;
 }
-
 .KEYWORD {
   border-left: 4px solid #2196F3;
+}
+.unread-dot {
+  width: 10px;
+  height: 10px;
+  background: #ff3b30;
+  border-radius: 50%;
+  display: inline-block;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.notification-empty {
+  padding: 32px 0;
+  text-align: center;
+  color: #aaa;
+  font-size: 15px;
+}
+.close-btn {
+  display: block;
+  margin: 12px auto 10px;
+  background: #eee;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 18px;
+  cursor: pointer;
+  font-size: 14px;
 }
 </style>
