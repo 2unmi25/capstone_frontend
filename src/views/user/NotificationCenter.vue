@@ -32,7 +32,7 @@
             </a>
           
         </div>
-        <span v-if="!notification.read" class="unread-dot"></span>
+        <span v-if="!notification.isread" class="unread-dot"></span>
       </div>
       <div v-if="validNotifications.length === 0" class="notification-empty">
         알림이 없습니다.
@@ -71,17 +71,22 @@ export default {
       const date = new Date(timestamp);
       return isNaN(date.getTime()) ? '' : date.toLocaleString();
     },
-    handleNotificationClick(notification) {
-      if (notification.link) {
-        window.open(notification.link, '_blank');
-      }
-      this.$store.dispatch('notifications/markRead', notification.id);
-      this.$emit('read', notification.id);
-    },
+     handleNotificationClick(notification) {
+    if (notification.link) {
+      window.open(notification.link, '_blank');
+    }
+    // 읽음 처리 후 현재 필터로 알림 목록 새로고침
+    this.$store.dispatch('notifications/markRead', {
+      id: notification.id,
+      type: this.selectedFilter
+    });
+    this.$emit('isread', notification.id);
+  },
     changeFilter(type) {
       this.selectedFilter = type;
       this.$store.dispatch('notifications/fetchNotifications', type);
-    }
+    },
+    
   },
   created() {
     this.$store.dispatch('notifications/fetchNotifications', this.selectedFilter);

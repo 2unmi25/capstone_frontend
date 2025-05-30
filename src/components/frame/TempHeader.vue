@@ -8,7 +8,7 @@
       <div class="right-section">
       <div class="notification-wrapper" ref="notiWrap" @click.stop="toggleNotifications">
         <span class="notification-icon">🔔</span>
-        <span v-if="unreadCount" class="notification-badge">{{ unreadCount }}</span>
+        <span v-if="unreadCount" class="notification-badge"></span>
         <!-- 알림 드롭다운/팝오버 -->
         <NotificationCenter
           v-if="showNotifications"
@@ -39,7 +39,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import NotificationCenter from '@/views/user/NotificationCenter.vue';
 import { logout as apiLogout } from '@/api/apiMethod';
 
@@ -53,6 +53,7 @@ export default {
   },
   computed: {
     ...mapState(['isLoggedIn', 'user']), // Vuex 상태 가져오기
+     ...mapGetters('notifications', ['unreadCount'])
   },
    methods: {
     async logout() {
@@ -85,6 +86,7 @@ toggleNotifications() {
 </script>
 
 <style scoped>
+
 .Tempheader {
   background-color: #f8f9fa;
   padding: 10px 20px;
@@ -168,6 +170,19 @@ toggleNotifications() {
 }
 
 /* 알림창 */
+.notification-badge {
+  background: #f10404;
+  border-radius: 100%;
+  padding: 0.8px 3px;
+  font-size: 8px;
+  position: absolute;
+  right: 2px;
+  bottom: -1px;
+  min-width: 2px;
+  text-align: center;
+  font-weight: bold;
+  height: 8px;
+}
 .notification-wrapper {
   position: relative;
   display: inline-block;
@@ -179,5 +194,8 @@ toggleNotifications() {
   z-index: 1000;
   min-width: 350px;
   max-width: 400px;
+}
+.notification-icon{
+  font-size:20px;
 }
 </style>
