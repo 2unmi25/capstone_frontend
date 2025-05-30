@@ -10,10 +10,7 @@ export default {
     ADD_NOTIFICATION(state, notification) {
       state.notifications.unshift(notification);
     },
-    MARK_READ(state, id) {
-      const noti = state.notifications.find(n => n.id === id);
-      if (noti) noti.read = true;
-    }
+    
   },
   actions: {
     async fetchNotifications({ commit }, type) {
@@ -30,7 +27,7 @@ export default {
           type: item.type.toLowerCase(),
           link: item.url,
           timestamp: item.createdAt,
-          read: false
+          isread: item.isread
         }));
         
         commit('SET_NOTIFICATIONS', transformed);
@@ -39,11 +36,17 @@ export default {
         commit('SET_NOTIFICATIONS', []);
       }
     },
-    async markRead({ commit }, id) {
-      commit('MARK_READ', id);
-    }
+    async markRead({ dispatch }, { id, type }) {
+    // 읽음 처리 API 호출
+    await fetch(`http://localhost:8081/api/notify/${id}/read`, {
+      method: 'PATCH',
+      credentials: 'include'
+    });
+    // 읽음 처리 후, 알림 목록 다시 불러오기 (선택)
+    await dispatch('fetchNotifications', type);
+  }
   },
   getters: {
-    unreadCount: state => state.notifications.filter(n => !n.read).length
+     unreadCount: state => state.notifications.filter(n => !n.isread).length
   }
 };
