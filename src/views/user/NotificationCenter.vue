@@ -12,25 +12,29 @@
     </div>
     <div class="notification-list">
       <div 
-        v-for="notification in notifications"
+        v-for="notification in validNotifications"
         :key="notification.id"
         class="notification-item"
         :class="notification.type"
         @click="handleNotificationClick(notification)"
       >
         <div class="notification-icon">
-          <span v-if="notification.type === 'AI_MATCH'">🤖</span>
-          <span v-else-if="notification.type === 'KEYWORD'">🔎</span>
+          <span v-if="notification.type === 'matching'">🤖</span>
+          <span v-else-if="notification.type === 'keyword'">🔎</span>
           <span v-else>🔔</span>
         </div>
         <div class="notification-content">
-          <h4>{{ notification.title }}</h4>
-          <p>{{ notification.message }}</p>
-          <time>{{ formatDate(notification.timestamp) }}</time>
+          <h4>
+            {{ notification.message }}
+          </h4>
+          <a :href="notification.link" target="_blank" @click.stop>
+              {{ notification.title }}
+            </a>
+          
         </div>
         <span v-if="!notification.read" class="unread-dot"></span>
       </div>
-      <div v-if="notifications && notifications.length === 0" class="notification-empty">
+      <div v-if="validNotifications.length === 0" class="notification-empty">
         알림이 없습니다.
       </div>
     </div>
@@ -45,23 +49,31 @@ export default {
   name: 'NotificationCenter',
   data() {
     return {
-      selectedFilter: 'AI_MATCH',
+      selectedFilter: 'matching',
       filterButtons: [
-        { type: 'AI_MATCH', label: 'AI 매칭' },
-        { type: 'KEYWORD', label: '키워드' }
+        { type: 'matching', label: 'AI 매칭' },
+        { type: 'keyword', label: '키워드' }
       ]
     };
   },
   computed: {
-    ...mapState('notifications', ['notifications'])
+    ...mapState('notifications', ['notifications']),
+    validNotifications() {
+      if (!Array.isArray(this.notifications)) return [];
+      return this.notifications.filter(n => 
+        n && (n.title || n.message || n.timestamp)
+      );
+    }
   },
   methods: {
     formatDate(timestamp) {
-      return new Date(timestamp).toLocaleString();
+      if (!timestamp) return '';
+      const date = new Date(timestamp);
+      return isNaN(date.getTime()) ? '' : date.toLocaleString();
     },
     handleNotificationClick(notification) {
       if (notification.link) {
-        this.$router.push(notification.link);
+        window.open(notification.link, '_blank');
       }
       this.$store.dispatch('notifications/markRead', notification.id);
       this.$emit('read', notification.id);
@@ -76,9 +88,14 @@ export default {
   }
 };
 </script>
-
 <style scoped>
-/* ... 기존 스타일 동일 ... */
+.notification-content a {
+  color: #007bff;
+  text-decoration: none;
+}
+.notification-content a:hover {
+  text-decoration: underline;
+}
 .notification-center {
   background: white;
   border-radius: 12px;
@@ -147,7 +164,7 @@ export default {
 .AI_MATCH {
   border-left: 4px solid #4CAF50;
 }
-.KEYWORD {
+.keyword {
   border-left: 4px solid #2196F3;
 }
 .unread-dot {
