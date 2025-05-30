@@ -470,3 +470,15 @@ export const fetchUserName = async () => {
   if (!response.ok) throw new Error('사용자 정보를 불러오는 데 실패했습니다.');
   return await response.text(); 
 };
+
+// qrCode 생성 API
+export const createQrCode = async ({ itemId, lockerId }) => {
+  const response = await fetch('http://localhost:8081/api/qr', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ itemId, lockerId })
+  });
+  if (!response.ok) throw new Error('QR코드 생성 실패');
+  return await response.blob(); // QR 이미지는 blob으로 받는다고 가정
+};

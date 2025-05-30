@@ -194,9 +194,8 @@
 </template>
 
 <script>
-import { fetchFoundItemDetails, fetchMatchingItems, fetchUserName } from '@/api/apiMethod';
+import { fetchFoundItemDetails, fetchMatchingItems, fetchUserName, createQrCode } from '@/api/apiMethod';
 import { formatDate, formatDetailDate, getImageUrl } from '@/utils/utils';
-
 export default {
   data() {
     return {
@@ -313,29 +312,12 @@ checkIdentifier() {
     alert('이름이 일치하지 않습니다.');
     return;
   }
-  // QR코드에 담을 텍스트(예: 분실물 상세 페이지 URL)
-  this.qrCodeText = `${window.location.origin}/found-item/${this.item.id}`;
-
   try {
-    // Spring Boot 서버로 QR 코드 발급 요청
-    const response = await fetch('http://localhost:8081/api/qr', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-        // 필요하다면 인증 토큰 추가
-        // 'Authorization': `Bearer ${yourAccessToken}`
-      },
-      credentials: 'include', // 세션/쿠키 인증 사용 시
-      body: JSON.stringify({
-        text: this.qrCodeText, // IssueQrRequest DTO에 맞게 필드 작성
-        itemId: this.item.id,
-      })
+    const qrBlob = await createQrCode({
+      itemId: this.item.id,
+      lockerId: 1
     });
-
-    if (!response.ok) throw new Error('QR코드 생성 실패');
-    // 서버는 image/png로 바이너리 응답을 반환함
-    const blob = await response.blob();
-    this.qrImageUrl = URL.createObjectURL(blob);
+    this.qrImageUrl = URL.createObjectURL(qrBlob);
     this.modalPage = 4;
   } catch (error) {
     alert('QR코드 생성 중 오류가 발생했습니다.');
