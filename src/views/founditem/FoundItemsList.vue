@@ -51,14 +51,14 @@
         :class="{ active: viewMode === 'list' }"
         class="list-view-btn"
       >
-        <i class="list-icon">☰</i>
+        <font-awesome-icon :icon="['fas', 'list']" />
       </button>
       <button
         @click="viewMode = 'grid'"
         :class="{ active: viewMode === 'grid' }"
         class="grid-view-btn"
       >
-        <i class="grid-icon">⊞</i>
+        <font-awesome-icon :icon="['far', 'square-plus']" />
       </button>
       <button
         @click="$router.push('/write')"
