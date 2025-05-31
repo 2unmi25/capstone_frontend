@@ -56,7 +56,7 @@
 
 <script>
 import CustomModal from "./CustomModal.vue";
-import { fetchLostItems, addLostItem, createLostPost } from "@/api/apiMethod";
+import { fetchMyLostItems, addLostItem, createLostPost } from "@/api/apiMethod";
 import { formatDate } from "@/utils/utils"; // 날짜 포맷팅 유틸이 있다면
 
 export default {
@@ -72,9 +72,9 @@ export default {
     };
   },
   methods: {
-    async fetchLostItems() {
+    async fetchMyLostItems() {
   try {
-    const rawItems = await fetchLostItems();
+    const rawItems = await fetchMyLostItems();
     // ✅ content 배열을 꺼내서 사용
     const items = Array.isArray(rawItems.content) ? rawItems.content : [];
     this.lostItems = items.filter(item => item && item.id && item.name);
@@ -139,7 +139,7 @@ export default {
     formatDate, // 유틸 함수 등록
   },
   mounted() {
-    this.fetchLostItems();
+    this.fetchMyLostItems();
   },
 };
 </script>
