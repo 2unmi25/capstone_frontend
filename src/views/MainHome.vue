@@ -127,6 +127,9 @@ export default {
 <style scoped>
 .main-home {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .map-section {
