@@ -262,11 +262,11 @@ export default {
 
 .filter-grid {
   display: grid;
-  grid-template-columns: 80px 1fr 80px 1fr;
+  grid-template-columns: 80px 1fr  80px 1fr; /* 중간에 60px 빈 열 추가 */
   grid-template-rows: auto auto auto;
-  gap: 20px 30px;
+  gap: 20px 20px;
   align-items: center;
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
