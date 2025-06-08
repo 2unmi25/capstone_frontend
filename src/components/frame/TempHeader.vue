@@ -3,7 +3,7 @@
     <div class="header-content">
       <div class="left-section">
         <img src="@/assets/finder.png" alt="Logo" class="logo" @click="$router.push('/')" />
-       
+        <span class="brand-name" @click="$router.push('/')">찾아주세종</span>
       </div>
       <div class="right-section">
       <div class="notification-wrapper" ref="notiWrap" @click.stop="toggleNotifications">
@@ -27,14 +27,16 @@
         <button v-else @click="$router.push('/signup')" class="signup-btn">회원가입</button>
       </div>
     </div>
-    <hr class="divider" />
+    <div class="nav-bar-bg">
+    
     <nav class="nav-links">
       <a @click="$router.push('/lost-items')" class="nav-item">분실물</a>
       <a @click="$router.push('/found-items')" class="nav-item">습득물</a>
       <a @click="$router.push('/faq')" class="nav-item">FAQ</a>
       <a @click="$router.push('/qna')" class="nav-item">1:1 문의</a>
     </nav>
-    <hr class="divider" />
+    
+    </div>
   </header>
 </template>
 
@@ -88,8 +90,9 @@ toggleNotifications() {
 <style scoped>
 
 .Tempheader {
-  background-color: #f8f9fa;
-  padding: 10px 20px;
+  background-color: #ffffff;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .header-content {
@@ -105,7 +108,7 @@ toggleNotifications() {
 }
 
 .logo {
-  width: 50px; /* 로고 크기 */
+  width: 60px; /* 로고 크기 */
   height: auto;
   cursor: pointer;
   margin-right: 15px; /* 로고와 검색창 간격 */
@@ -130,6 +133,8 @@ toggleNotifications() {
   font-size: 14px;
   border: none;
   border-radius: 4px;
+  width:80px;
+  height: 40px;
 }
 
 .login-btn {
@@ -145,12 +150,17 @@ toggleNotifications() {
 
 /* 내비게이션 스타일 */
 .nav-links {
-  display: flex; /* 가로로 정렬 */
-  justify-content: space-around; /* 항목 간 간격 균등 */
+  width: 80vw;          /* 전체의 80% 너비 */
+  max-width: 1200px;    /* 최대 너비 제한 (선택) */
+  margin: 0 auto;       /* 중앙 정렬 */
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  background: transparent;
 }
 
 .nav-item {
-  color: black; /* 검은색 텍스트 */
+  color: #fff; /* 하얀 텍스트 */
   font-weight: bold; /* 볼드체 */
   text-decoration: none; /* 밑줄 제거 */
   cursor: pointer;
@@ -163,11 +173,16 @@ toggleNotifications() {
   text-decoration: underline;
 }
 
-/* 구분선 스타일 */
-.divider {
-  border: none;
-  border-top: 1px solid #ddd; /* 얇은 구분선 */
+.nav-bar-bg {
+  background: #a1203c;
+  width: 100vw; /* 전체 화면 너비 */
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
 }
+
 
 /* 알림창 */
 .notification-badge {
@@ -196,7 +211,19 @@ toggleNotifications() {
   max-width: 400px;
 }
 .notification-icon{
-  color: rgba(224, 224, 3, 0.96);
-  font-size:20px;
+  color: #a1203c;
+  font-size:30px;
 }
+.brand-name {
+  font-size: 1.5rem;
+  color: #a1203c; /* 포인트 컬러 */
+  font-weight: bold;
+  
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #fff, 2px 2px 2px #f3c1d1;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+}
+
 </style>

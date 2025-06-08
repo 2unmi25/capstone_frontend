@@ -33,7 +33,9 @@
         </div>
         <button class="arrow right" @click="next" :disabled="endIndex >= foundItems.length">&gt;</button>
       </div>
-      <!-- 인디케이터 (선택사항) -->
+       
+    
+      <!-- TO-DO 인디케이터 (선택사항) -->
       <div class="indicators">
         <span
           v-for="(_, idx) in totalPages"
@@ -42,13 +44,36 @@
           @click="goToPage(idx)"
         ></span>
       </div>
+      <!-- 게시글 리스트 -->
+       <div class="info-section">
+    <div class="post-list">
+      <h4>최신 분실물 게시글</h4>
+      <ul>
+        <li v-for="post in posts" :key="post.id" class="post-item"
+            @click="$router.push(`/lost-items/${post.id}`)">
+          <span class="post-title">{{ post.title }}</span>
+          <span class="post-date">{{ formatDate(post.createdAt) }}</span>
+        </li>
+      </ul>
+    </div>
+    <!-- FAQ 리스트 -->
+    <div class="faq-list">
+      <h4>자주 묻는 질문</h4>
+      <ul>
+        <li v-for="faq in faqs.slice(0,5)" :key="faq.id" class="faq-item"
+            @click="$router.push('/faq')">
+          <span class="faq-question">{{ faq.question }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
     </div>
   </div>
 </template>
 
 /* global kakao */
 <script>
-import { fetchFoundItems } from '@/api/apiMethod';
+import { fetchFoundItems, fetchPosts, fetchFaqs } from '@/api/apiMethod';
 import { formatDate } from '@/utils/utils';
 
 export default {
@@ -59,6 +84,8 @@ export default {
       foundItems: [],
       currentPage: 0, // 현재 페이지 (0부터 시작)
       itemsPerPage: 4, // 한 번에 보여줄 이미지 개수
+       posts: [],
+      faqs: [],
     };
   },
   computed: {
@@ -77,6 +104,9 @@ export default {
   },
   created() {
     this.loadFoundItems();
+    this.loadPosts();
+    this.loadFaqs();
+
   },
   mounted() {
     if (typeof kakao === 'undefined') {
@@ -120,6 +150,23 @@ export default {
       this.currentPage = idx;
     },
     formatDate,
+    async loadPosts() {
+      try {
+        const response = await fetchPosts({ size: 5 }); // 최신 5개만
+        this.posts = response.content || [];
+      } catch (e) {
+        this.posts = [];
+      }
+    },
+    async loadFaqs() {
+      try {
+        const response = await fetchFaqs();
+        this.faqs = response.content || [];
+      } catch (e) {
+        this.faqs = [];
+      }
+    },
+
   },
 };
 </script>
@@ -135,20 +182,23 @@ export default {
 .map-section {
   background-color: #e0e0e0;
   height: 400px;
-  width: 80%;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 120px;
   position: relative;
+  border: 1px solid #000000;
 }
 
 .slider-section {
   margin-top: 20px;
+  margin-bottom: 100px;
 }
 
 .slider-section h3 {
   color: #b22222;
+  font-size:30px;
 }
 
 .slider {
@@ -159,7 +209,7 @@ export default {
 
 .items {
   display: flex;
-  gap: 16px;
+  gap: 50px;
   min-width: 600px;
   justify-content: center;
 }
@@ -186,9 +236,13 @@ export default {
 .arrow {
   background-color: transparent;
   border: none;
-  font-size: 24px;
+  font-size: 48px;      /* 더 크게 */
+  font-weight: 900;     /* 더 굵게 */
+  line-height: 1;       /* 세로 정렬 조정 */
+  color: #a1203c;       /* 포인트 컬러 (선택) */
   cursor: pointer;
-  padding: 0 12px;
+  padding: 0 24px;      /* 좌우 여백도 넉넉하게 */
+  transition: color 0.2s, transform 0.1s;
 }
 
 .arrow:disabled {
@@ -201,6 +255,7 @@ export default {
   justify-content: center;
   gap: 8px;
   margin-top: 12px;
+  margin-bottom: 20px;
 }
 
 .indicators span {
@@ -215,4 +270,75 @@ export default {
 .indicators span.active {
   background: #b22222;
 }
+.info-section {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 120px 0 280px 0;
+  width: 80vw;
+  max-width: 1200px;
+}
+
+.post-list, .faq-list {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  flex: 1 1 0;
+  padding: 24px 16px;
+  min-width: 0;
+}
+
+.post-list h4, .faq-list h4 {
+  margin-bottom: 16px;
+  color: #a1203c;
+  font-size: 22px;
+}
+
+.post-item, .faq-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.post-item:last-child, .faq-item:last-child {
+  border-bottom: none;
+}
+
+.post-title {
+  font-weight: 500;
+  color: #333;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-date {
+  color: #888;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+.faq-question {
+  color: #333;
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faq-item:hover, .post-item:hover {
+  background: #fff3f6;
+}
+
+.item-info small {
+  color: #888;   /* 연한 회색 */
+  font-size: 13px;
+}
+
 </style>
