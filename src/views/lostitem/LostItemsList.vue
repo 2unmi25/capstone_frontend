@@ -1,28 +1,30 @@
 <template>
   <div class="found-items-container">
-    <!-- 검색 필터 영역 -->
+    <!-- 검색 필터 영역 (Grid 버전) -->
     <div class="search-filter-container">
-      <div class="filter-row">
-        <div class="filter-group">
-          <div class="filter-label">기간</div>
-          <input type="date" v-model="startDate" class="date-input" />
+      <div class="filter-grid">
+        <!-- 첫 번째 행: 기간 + 검색어 -->
+        <div class="filter-label">기간</div>
+        <div class="filter-field date-group">
+          <input type="date" v-model="startDate" class="filter-input" />
           <span class="date-separator">~</span>
-          <input type="date" v-model="endDate" class="date-input" />
+          <input type="date" v-model="endDate" class="filter-input" />
         </div>
-        <div class="filter-group">
-          <div class="filter-label">검색어</div>
+        
+        <div class="filter-label">검색어</div>
+        <div class="filter-field">
           <input
             type="text"
             v-model="searchKeyword"
             placeholder="검색어 입력"
-            class="search-input"
+            class="filter-input"
           />
         </div>
-      </div>
-      <div class="filter-row">
-        <div class="filter-group">
-          <div class="filter-label">위치</div>
-          <select v-model="selectedLocation" class="filter-location">
+
+        <!-- 두 번째 행: 위치 + 카테고리 -->
+        <div class="filter-label">위치</div>
+        <div class="filter-field">
+          <select v-model="selectedLocation" class="filter-select">
             <option value="">선택</option>
             <option
               v-for="place in places"
@@ -33,9 +35,10 @@
             </option>
           </select>
         </div>
-        <div class="filter-group">
-          <div class="filter-label">카테고리</div>
-          <select v-model="selectedCategory" class="filter-category">
+        
+        <div class="filter-label">카테고리</div>
+        <div class="filter-field">
+          <select v-model="selectedCategory" class="filter-select">
             <option value="">선택</option>
             <option
               v-for="category in categories"
@@ -46,9 +49,11 @@
             </option>
           </select>
         </div>
-      </div>
-      <div class="search-row">
-        <button class="search-button" @click="searchItems">검색</button>
+
+        <!-- 검색 버튼: 전체 그리드 폭 차지 -->
+        <div class="search-row">
+          <button class="search-button" @click="searchItems">검색</button>
+        </div>
       </div>
     </div>
 
@@ -59,7 +64,7 @@
         :class="{ active: viewMode === 'list' }"
         class="list-view-btn"
       >
-       <font-awesome-icon :icon="['fas', 'list']" />
+        <font-awesome-icon :icon="['fas', 'list']" />
       </button>
       <button
         @click="viewMode = 'grid'"
@@ -90,12 +95,12 @@
       <table>
         <tbody>
           <tr
-            v-for="(post, index) in displayItems"
+            v-for="(post) in displayItems"
             :key="post.id"
             @click="goToDetail(post.id)"
             class="item-row"
           >
-            <td class="item-number">{{ index + 1 }}</td>
+          
             <td class="item-image">
               <img :src="post.imagePath" alt="습득물 이미지" />
             </td>
@@ -139,6 +144,7 @@
     </div>
   </div>
 </template>
+
 
 <script>
 import { fetchPosts, fetchPlaces, fetchCategories } from '@/api/apiMethod';
@@ -247,86 +253,70 @@ export default {
   padding: 20px;
 }
 
-/* 검색 필터 스타일 */
-
+/* 검색 필터 영역 - CSS Grid 적용 */
 .search-filter-container {
-  background-color: #f9f9f9;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 20px;
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 32px 24px;
 }
 
-.filter-row {
-  display: flex;
+.filter-grid {
+  display: grid;
+  grid-template-columns: 80px 1fr 80px 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 20px 30px;
   align-items: center;
-  margin-bottom: 15px;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .filter-label {
-  width: 80px;
+  text-align: right;
   font-weight: bold;
+  padding-right: 15px;
 }
 
-.date-input {
-  width: 150px;
+.filter-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-input,
+.filter-select {
+  width: 100%;
   padding: 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
 }
 
 .date-separator {
-  margin: 0 15px;
-}
-
-.search-input {
-  width: 380px;
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.filter-group {
-  display: flex;
-  align-items: center;
-  margin-right: 30px;
-}
-
-.filter-category {
-  width: 400px;
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.filter-location {
-  width: 370px;
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  margin: 0 5px;
 }
 
 .search-row {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-top: 15px;
 }
 
 .search-button {
-  padding: 10px 40px;
+  padding: 8px 50px;
   background-color: #a1203c;
   color: white;
   border: none;
   border-radius: 4px;
-  font-size: 16px;
+  font-size: 20px;
   cursor: pointer;
 }
 
-/* 보기 전환 버튼 스타일 */
+/* --------- 이하 기존 검색창 이외의 스타일은 그대로 유지 --------- */
 
 .view-toggle {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 15px;
+  margin-top: 20px;
 }
 
 .view-toggle button {
@@ -344,10 +334,8 @@ export default {
 }
 
 .write-button:hover {
-  background-color: #a1203c; /* 호버 시 색상 변경 */
+  background-color: #a1203c;
 }
-
-/* 리스트 보기 스타일 */
 
 .list-view table {
   width: 100%;
@@ -355,6 +343,7 @@ export default {
 }
 
 .item-row {
+  
   border-bottom: 1px solid #eee;
   cursor: pointer;
 }
@@ -387,8 +376,6 @@ export default {
   text-align: right;
   padding-right: 15px;
 }
-
-/* 그리드 보기 스타일 */
 
 .grid-container {
   display: grid;
@@ -432,8 +419,6 @@ export default {
   text-align: left;
 }
 
-/* 페이지네이션 */
-
 .pagination {
   display: flex;
   justify-content: center;
@@ -453,5 +438,5 @@ export default {
   background-color: #f0f0f0;
   font-weight: bold;
 }
-  
 </style>
+
