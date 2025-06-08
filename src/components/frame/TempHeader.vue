@@ -7,7 +7,7 @@
       </div>
       <div class="right-section">
       <div class="notification-wrapper" ref="notiWrap" @click.stop="toggleNotifications">
-        <span class="notification-icon">🔔</span>
+        <span class="notification-icon"><font-awesome-icon :icon="['fas', 'bell']" /></span>
         <span v-if="unreadCount" class="notification-badge"></span>
         <!-- 알림 드롭다운/팝오버 -->
         <NotificationCenter
@@ -196,6 +196,7 @@ toggleNotifications() {
   max-width: 400px;
 }
 .notification-icon{
+  color: rgba(224, 224, 3, 0.96);
   font-size:20px;
 }
 </style>
