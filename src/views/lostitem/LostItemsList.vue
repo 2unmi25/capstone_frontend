@@ -10,7 +10,7 @@
           <input type="date" v-model="endDate" class="date-input" />
         </div>
         <div class="filter-group">
-          <div class="filter-label">분류명</div>
+          <div class="filter-label">검색어</div>
           <input
             type="text"
             v-model="searchKeyword"
