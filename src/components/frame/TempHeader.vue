@@ -2,7 +2,7 @@
   <header class="Tempheader">
     <div class="header-content">
       <div class="left-section">
-        <img src="@/assets/finder.png" alt="Logo" class="logo" @click="$router.push('/')" />
+        <img src="/finder.png" alt="Logo" class="logo" @click="$router.push('/')" />
         <span class="brand-name" @click="$router.push('/')">찾아주세종</span>
       </div>
       <div class="right-section">
@@ -213,6 +213,7 @@ toggleNotifications() {
 .notification-icon{
   color: #a1203c;
   font-size:30px;
+  cursor: pointer;
 }
 .brand-name {
   font-size: 1.5rem;
