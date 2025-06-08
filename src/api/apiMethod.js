@@ -147,18 +147,6 @@ export const fetchPosts = async (params = {}) => {
 };
 
 
-// 검색
-export const searchLostItems = async (filters) => {
-  const { startDate, endDate, location, category, keyword, page = 0, size = 10 } = filters;
-  const params = new URLSearchParams({
-    startDate, endDate, location, category, keyword, page, size
-  });
-  const response = await fetch(`http://localhost:8081/api/items/list/LOST_ITEM?${params.toString()}`, {
-    credentials: 'include',
-  });
-  if (!response.ok) throw new Error('검색 결과를 가져오는 데 실패했습니다.');
-  return await response.json();
-};
 
 
 // 분실물 추가 (이미지 포함)
