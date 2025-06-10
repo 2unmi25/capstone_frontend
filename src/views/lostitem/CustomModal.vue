@@ -170,6 +170,14 @@ export default {
         this.fetchPlaces();
     },
     methods: {
+        mapCategoryToId(categoryName) {
+    const categories = { // 서버 응답과 일치하도록 수정
+      '지갑': 1,
+      '전자기기': 2,
+      '신분증': 3
+    };
+    return categories[categoryName] || 1;
+  },
         handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -177,15 +185,24 @@ export default {
             this.imagePreview = URL.createObjectURL(file);
         },
         async uploadImage() {
-            if (!this.file) return alert("이미지를 선택해주세요.");
-            try {
-                const result = await uploadLostItemImage(this.file);
-                this.uploadedImageUrls = result; // 배열로 저장
-                this.nextStep();
-            } catch (err) {
-                alert("이미지 업로드 실패");
-            }
-        },
+  if (!this.file) return alert("이미지를 선택해주세요.");
+  try {
+    const response = await uploadLostItemImage(this.file); // 응답 구조 확인 필요
+    this.uploadedImageUrls = response.imageUrls;
+    
+    // AI 분석 결과를 폼에 자동 입력
+    this.form = {
+      ...this.form,
+      name: response.name || '',
+      categoryId: this.mapCategoryToId(response.category) || 1, // 카테고리 매핑 함수 필요
+      description: response.description || ''
+    };
+    
+    this.nextStep();
+  } catch (err) {
+    alert("이미지 업로드 실패: " + err.message);
+  }
+},
         nextStep() {
             if (this.currentStep === 1 && (!this.uploadedImageUrls || this.uploadedImageUrls.length === 0)) {
                 return alert("이미지를 먼저 업로드해주세요.");

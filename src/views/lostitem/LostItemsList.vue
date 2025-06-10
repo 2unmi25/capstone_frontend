@@ -124,8 +124,8 @@
             <img :src="post.imagePath" alt="습득물 이미지" class="grid-image" />
           </div>
           <div class="item-info">
-            <div class="item-date">{{ post.title }}</div>
-            <div class="item-name">{{ formatDate(post.createdAt) }}</div>
+            <div class="item-name">{{ post.title }}</div>
+            <div class="item-date">{{ formatDate(post.createdAt) }}</div>
           </div>
         </div>
       </div>

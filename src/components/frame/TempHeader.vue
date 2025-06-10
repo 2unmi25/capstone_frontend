@@ -133,7 +133,7 @@ toggleNotifications() {
   font-size: 14px;
   border: none;
   border-radius: 4px;
-  width:80px;
+  width:90px;
   height: 40px;
 }
 

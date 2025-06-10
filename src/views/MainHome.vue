@@ -73,7 +73,7 @@
 
 /* global kakao */
 <script>
-import { fetchFoundItems, fetchPosts, fetchFaqs } from '@/api/apiMethod';
+import { fetchFoundItems, fetchPosts, fetchAllFaqs } from '@/api/apiMethod';
 import { formatDate } from '@/utils/utils';
 
 export default {
@@ -160,7 +160,7 @@ export default {
     },
     async loadFaqs() {
       try {
-        const response = await fetchFaqs();
+        const response = await fetchAllFaqs();
         this.faqs = response.content || [];
       } catch (e) {
         this.faqs = [];

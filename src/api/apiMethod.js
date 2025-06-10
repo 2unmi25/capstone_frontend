@@ -201,6 +201,11 @@ export const fetchFaqs = async (type) => {
   return await response.json();
 };
 
+export const fetchAllFaqs = async () => {
+  const response = await fetch(`http://localhost:8081/api/v1/faqs`);
+  if (!response.ok) throw new Error('FAQ 데이터를 불러오는 데 실패했습니다.');
+  return await response.json();
+};
 
 // 내가 쓴 게시글
 export const fetchMyPosts = async (page = 0, size = 10) => {
