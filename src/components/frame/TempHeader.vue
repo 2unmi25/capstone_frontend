@@ -92,13 +92,14 @@ toggleNotifications() {
 .Tempheader {
   background-color: #ffffff;
   padding-top: 10px;
-  padding-bottom: 10px;
+  padding-bottom: 5px;
 }
 
 .header-content {
   display: flex;
   justify-content: space-between; /* 왼쪽과 오른쪽 정렬 */
   align-items: center;
+  margin-bottom: 15px;
 }
 
 /* 왼쪽 섹션 (로고와 검색창) */
@@ -129,11 +130,11 @@ toggleNotifications() {
 .login-btn,
 .signup-btn {
   margin-left: 10px; /* 버튼 간격 */
-  padding: 5px 10px;
-  font-size: 14px;
+  padding: 7px 12px;
+  font-size: 16px;
   border: none;
   border-radius: 4px;
-  width:90px;
+  width:100px;
   height: 40px;
 }
 

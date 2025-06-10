@@ -181,14 +181,14 @@ export default {
 
 .map-section {
   background-color: #e0e0e0;
-  height: 400px;
-  width: 100%;
+  height: 500px;
+  width: 90%;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 120px;
+  margin-bottom: 80px;
   position: relative;
-  border: 1px solid #000000;
+  border: 1px solid rgba(171, 171, 171, 0.833);
 }
 
 .slider-section {
@@ -254,7 +254,7 @@ export default {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 30px;
   margin-bottom: 20px;
 }
 

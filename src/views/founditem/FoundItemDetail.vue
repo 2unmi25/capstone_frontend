@@ -46,15 +46,15 @@
           <div v-if="modalPage === 1">
             <p>아래 목록에서 본인의 분실물과 일치하는 항목을 선택해주세요.</p>
             <ul class="matching-list">
-  <li v-for="matchItem in matchingItems" :key="matchItem.id">
+  <li v-for="matchItem in matchingItems" :key="matchItem.id" style="font-size: 18px;">
     <label
-      style="display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer;"
+      style="display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer; margin-bottom: 15px;"
     >
       <div style="display: flex; align-items: center; gap: 8px;">
         <img
           :src="matchItem.imageUrl"
           alt="분실물 사진"
-          style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; background: #eee;"
+          style="width: 100px; height: 80px; margin-right: 10px; background: #eee;"
         />
         <span>{{ matchItem.name }}</span>
       </div>
@@ -67,7 +67,7 @@
       />
     </label>
   </li>
-  <li>
+  <li style="font-size: 18px;">
     <label
       style="display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer;"
     >
