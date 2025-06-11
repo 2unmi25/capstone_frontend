@@ -71,21 +71,6 @@
       >
         <font-awesome-icon :icon="['far', 'square-plus']" />
       </button>
-      <button
-        @click="$router.push('/write')"
-        class="write-button"
-        style="
-          width: 90px;
-          height: auto;
-          padding: 5px 10px;
-          background-color: #a1203c;
-          color: white;
-          border-radius: 4px;
-          font-size: 14px;
-        "
-      >
-        글쓰기✏️
-      </button>
     </div>
 
     <!-- 리스트 보기 -->
@@ -257,12 +242,12 @@ export default {
 }
 
 .search-button {
-  padding: 8px 50px;
+  padding: 7px 35px;
   background-color: #a1203c;
   color: white;
   border: none;
   border-radius: 4px;
-  font-size: 20px;
+  font-size: 18px;
   cursor: pointer;
 }
 

@@ -125,11 +125,14 @@ toggleNotifications() {
 /* 오른쪽 섹션 (로그인 및 회원가입 버튼) */
 .right-section {
   display: flex;
+  margin-top: 8px; /* 로그인 회원가입 버튼 내리기 */
 }
+
 
 .login-btn,
 .signup-btn {
   margin-left: 10px; /* 버튼 간격 */
+
   padding: 7px 12px;
   font-size: 16px;
   border: none;
@@ -153,6 +156,7 @@ toggleNotifications() {
 .nav-links {
   width: 80vw;          /* 전체의 80% 너비 */
   max-width: 1200px;    /* 최대 너비 제한 (선택) */
+  height: 30px;
   margin: 0 auto;       /* 중앙 정렬 */
   display: flex;
   justify-content: space-around;
@@ -164,6 +168,7 @@ toggleNotifications() {
   color: #fff; /* 하얀 텍스트 */
   font-weight: bold; /* 볼드체 */
   text-decoration: none; /* 밑줄 제거 */
+  font-size: 20px; /* 네비바 이름 글씨 크기 */
   cursor: pointer;
 }
 
@@ -192,8 +197,8 @@ toggleNotifications() {
   padding: 0.8px 3px;
   font-size: 8px;
   position: absolute;
-  right: 2px;
-  bottom: -1px;
+  right: 1px;
+  bottom: 23px;
   min-width: 2px;
   text-align: center;
   font-weight: bold;
@@ -212,7 +217,7 @@ toggleNotifications() {
   max-width: 400px;
 }
 .notification-icon{
-  color: #a1203c;
+  color: rgba(224, 224, 21, 0.953);
   font-size:30px;
   cursor: pointer;
 }
@@ -222,7 +227,6 @@ toggleNotifications() {
   font-weight: bold;
   
   letter-spacing: 1px;
-  text-shadow: 1px 1px 0 #fff, 2px 2px 2px #f3c1d1;
   vertical-align: middle;
   cursor: pointer;
   user-select: none;

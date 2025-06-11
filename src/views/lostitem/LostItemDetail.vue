@@ -17,13 +17,21 @@
         <img :src="post.imagePath" alt="이미지" class="detail-image" />
       </div>
       <div class="item-info" v-if="item">
-        <h4>아이템 정보</h4>
-        <p><b>물품명:</b> {{ item.name }}</p>
-        <p><b>세부사항:</b> {{ item.description }}</p>
-        <p><b>위치:</b> {{ Array.isArray(item.places) ? item.places.map(p => p.name).join(', ') : item.places }}</p>
-        <p><b>상태:</b> {{ item.state }}</p>
-        <p v-if="item.remarks"><b>비고:</b> {{ item.remarks }}</p>
-      </div>
+  <div class="info-row">
+    <div class="info-label">물품명</div>
+    <div class="info-value">{{ item.name }}</div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">특징</div>
+    <div class="info-value">{{ item.description }}</div>
+  </div>
+  <div class="info-row">
+    <div class="info-label">분실 위치</div>
+    <div class="info-value">
+      {{ Array.isArray(item.places) ? item.places.map(p => p.name).join(', ') : item.places }}
+    </div>
+  </div>
+</div>
     </div>
 
     <div class="detail-content">{{ post.content }}</div>
@@ -147,6 +155,9 @@ display: flex;
 flex-direction: column;
 justify-content: center;
 }
+.info-row { display: flex; margin-bottom: 20px; font-size: 20px; }
+.info-label { width: 100px; font-weight: bold; }
+.info-value { flex: 1; }
 .detail-content {
 font-size: 1.1em;
 line-height: 1.6;

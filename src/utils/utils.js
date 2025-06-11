@@ -7,7 +7,7 @@ export const formatDate = (dateStr) => {
   
   export const formatDetailDate = (dateStr) => {
     const date = new Date(dateStr);
-    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${date.getHours()}:00 경`;
+    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${date.getHours()}:00`;
   };
   
   export const getImageUrl = (imagePath) => {

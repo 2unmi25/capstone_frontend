@@ -2,11 +2,9 @@
   <div class="found-item-detail">
     <div v-if="isLoading">로딩 중...</div>
     <div v-else>
-      <div class="item-header">
-        <h1>{{ item.name }}</h1>
-        <div class="item-date">{{ formatDate(item.time) }}</div>
-      </div>
+      
       <div class="detail-content">
+        <div class="found-item-card">
         <div class="item-image-container">
           <img :src="item.imageUrl" alt="습득물 이미지" class="item-image" />
         </div>
@@ -21,14 +19,31 @@
             <div class="info-value">{{ formatDetailDate(item.time) }}</div>
           </div>
           <div class="info-row feature-row">
-            <div class="info-label">습득물 특징</div>
+            <div class="info-label">특징</div>
             <div class="info-value">{{ item.description }}</div>
           </div>
           <div class="item-buttons">
-            <button class="owner-verify-button" @click="openModal">
-              주인 인증
-            </button>
+            <!-- 반환중 -->
+  <template v-if="item.state === 'PENDING'">
+    <button class="owner-verify-button" disabled>반환중</button>
+    <div class="pending-help">
+      혹시 본인의 물건인데 반환중이라면 <a @click="$router.push('/qna')">여기</a>를 클릭해주세요
+    </div>
+  </template>
+  <!-- 반환완료 -->
+  <template v-else-if="item.state === 'RETURNED'">
+    <button class="owner-verify-button" disabled>반환 완료</button>
+  </template>
+  <!-- 기간 만료 -->
+  <template v-else-if="item.state === 'EXPIRED'">
+    <button class="owner-verify-button" disabled>기간 만료</button>
+  </template>
+  <!-- 기본 (NOT_RETURNED 등) -->
+  <template v-else>
+    <button class="owner-activate-button" @click="openModal">주인 인증</button>
+  </template>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -345,28 +360,62 @@ checkIdentifier() {
     margin: 0 auto;
     padding: 20px;
 }
-.item-header { margin-bottom: 30px; }
 .item-header h1 { font-size: 28px; margin-bottom: 5px; }
 .item-date { color: #666; }
 .detail-content { display: flex; gap: 30px; }
 .item-image-container {
-    flex: 1; min-height: 400px; background-color: #e0e0e0;
-    display: flex; justify-content: center; align-items: center;
+  margin-right: 40px;
+    width: 400px;
+  height: 500px;
+  background: #f2f2f2;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
-.item-info-container { flex: 1; }
-.item-info-container h2 { font-size: 24px; margin-bottom: 30px; }
-.info-row { display: flex; margin-bottom: 20px; }
+.found-item-card {
+  width: 1000px;
+  margin: 0 auto;
+  margin-bottom: 150px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  display: flex;
+  
+  align-items: flex-start;
+}
+.item-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain ;
+  border-radius: 8px;
+}
+.item-info-container { flex: 1; 
+  padding-top: 40px;
+  margin-right: 12px;}
+.item-info-container h2 { font-size: 26px; margin-bottom: 40px; } 
+.info-row { display: flex; margin-bottom: 20px; font-size: 18px; }
 .info-label { width: 100px; font-weight: bold; }
 .info-value { flex: 1; }
 .feature-row { align-items: flex-start; }
 .feature-row .info-value { line-height: 1.5; }
-.item-buttons { display: flex; gap: 10px; margin-top: 40px; }
+.item-buttons { display: flex;
+  flex-direction: column;
+  gap: 8px; /* 버튼과 안내문 사이 간격 */ margin-top: 40px; }
 .owner-verify-button {
+    flex: 1; padding: 15px; background-color: gray; color: white;
+    border: none; border-radius: 5px; font-size: 20px; font-weight: bold;
+   
+}
+.owner-verify-button:hover { background-color:gray; }
+.owner-activate-button {
     flex: 1; padding: 15px; background-color: #a1203c; color: white;
-    border: none; border-radius: 5px; font-size: 16px; font-weight: bold;
+    border: none; border-radius: 5px; font-size: 20px; font-weight: bold;
     cursor: pointer; transition: background-color 0.3s;
 }
-.owner-verify-button:hover { background-color: #a1203c; }
+.owner-activate-button:hover { background-color: #a1203c; }
 .modal-backdrop {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0,0,0,0.5); z-index: 1000;
@@ -417,4 +466,16 @@ checkIdentifier() {
   margin-top: 8px;
   word-break: break-all;
 }
+.pending-help {
+  font-size: 13px;
+  color: #888;
+  margin-top: 8px;
+  text-align: right;
+}
+.pending-help a {
+  color: #a1203c;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 </style>
