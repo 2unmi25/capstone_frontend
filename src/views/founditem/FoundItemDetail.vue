@@ -27,7 +27,7 @@
   <template v-if="item.state === 'PENDING'">
     <button class="owner-verify-button" disabled>반환중</button>
     <div class="pending-help">
-      혹시 본인의 물건인데 반환중이라면 <a @click="$router.push('/qna')">여기</a>를 클릭해주세요
+      본인의 물건인데 반환중이라면 <a @click="$router.push('/qna')">여기</a>를 클릭해주세요
     </div>
   </template>
   <!-- 반환완료 -->
@@ -112,20 +112,27 @@
     />
   </div>
   <div v-else-if="item.categoryId === 2">
-    <label>카드번호를 입력해주세요</label>
+    <label>카드번호를 "-"없이 입력해주세요</label>
     <input
       v-model="inputNumber"
       type="text"
-      placeholder="예) 1234-5678-9012-3456"
+      placeholder="예) 1234567812345678"
       class="input-field"
     />
   </div>
   <!-- 확인 버튼 및 결과 메시지 -->
+   <div style="display: flex; align-items: center;">
+  <span style="flex: 1; min-height: 24px;">
+    <template v-if="identifierChecked">
+      <span v-if="isIdentifierMatched" style="color:green;">번호가 일치합니다.</span>
+      <span v-else style="color:red;">번호가 일치하지 않습니다.</span>
+    </template>
+  </span>
   <button @click="checkIdentifier" :disabled="!inputNumber">확인</button>
-  <div v-if="identifierChecked">
-    <span v-if="isIdentifierMatched" style="color:green;">번호가 일치합니다.</span>
-    <span v-else style="color:red;">번호가 일치하지 않습니다.</span>
-  </div>
+</div>
+
+
+
 </div>
 
           <!-- 3페이지: 약관 동의 -->
@@ -152,17 +159,22 @@
       서명:
       <input
         type="text"
-        v-model="inputName"
-        placeholder="이름 입력"
+  v-model="inputName"
+  placeholder="이름 입력"
+  class="signature-input"
       />
     </label>
   </div>
-  <div 
-    v-if="inputName && userName && inputName !== userName" 
-    style="color:red; font-size:0.9em;"
-  >
-    입력하신 이름이 본인 정보와 일치하지 않습니다.
-  </div>
+  <div style="display: flex; align-items: center; margin-top: 12px;">
+  <span style="flex: 1; min-height: 24px;">
+    <template v-if="nameChecked">
+      <span v-if="isNameMatched" style="color:green;">이름이 일치합니다.</span>
+      <span v-else style="color:red;">이름이 일치하지 않습니다.</span>
+    </template>
+  </span>
+  <button @click="checkName" :disabled="!inputName">확인</button>
+</div>
+
 </div>
           <!-- 4페이지: QR코드 안내 (API로 받은 이미지) -->
           <div v-if="modalPage === 4" class="qr-page">
@@ -185,24 +197,32 @@
 
         <!-- 모달 하단 버튼 -->
 <div class="modal-footer">
-  <button @click="closeModal">닫기</button>
-  <button v-if="modalPage > 1 && modalPage < 4" @click="goPrevPage">이전</button>
+  <button
+    v-if="modalPage > 1 && modalPage < 4"
+    @click="goPrevPage"
+    class="prev-btn"
+  >이전</button>
   <button
     v-if="modalPage === 1"
     :disabled="!selectedMatchId"
     @click="handlePage1Next"
+    class="next-btn"
   >다음</button>
   <button
     v-if="modalPage === 2"
     :disabled="!isIdentifierMatched"
     @click="goToTerms"
+    class="next-btn"
   >다음</button>
-  <button
-    v-if="modalPage === 3"
-    :disabled="!inputName || !userName || inputName !== userName"
-    @click="goToQr"
-  >다음</button>
+ <button
+  v-if="modalPage === 3"
+  :disabled="!nameChecked || !isNameMatched"
+  @click="goToQr"
+  class="next-btn"
+>다음</button>
+
 </div>
+
       </div>  
     </div>
   </div>
@@ -224,6 +244,8 @@ export default {
       identifierChecked: false,
       inputName: '', // 사용자가 입력하는 이름
       userName: '',  // 서버에서 받아온 실제 이름
+      nameChecked: false,
+    isNameMatched: false,
       qrImageUrl: '', // QR코드 이미지 URL
       qrCodeText: '', // QR코드에 담길 텍스트(예: URL)
     };
@@ -278,6 +300,10 @@ export default {
       this.qrImageUrl = '';
       this.qrCodeText = '';
     },
+    checkName() {
+    this.isNameMatched = this.inputName === this.userName;
+    this.nameChecked = true;
+  },
     async loadMatchingItems() {
       try {
         const id = this.$route.params.id;
@@ -424,23 +450,47 @@ checkIdentifier() {
 .modal-content {
   background: #fff;
   border-radius: 8px;
-  padding: 24px;
+  padding: 0px 24px 24px 24px;
   min-width: 320px;
   max-width: 480px; /* 가로 넓이 제한 */
   width: 100%;
   box-sizing: border-box;
 }
 
-.modal-header { display: flex; justify-content: space-between; align-items: center; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
 .modal-close { font-size: 24px; border: none; background: none; cursor: pointer; }
 .modal-body { margin-top: 16px; }
-.matching-list { list-style: none; padding-left: 0; max-height: 300px; overflow-y: auto; margin-top: 10px; }
-.matching-list li { margin-bottom: 10px; }
+.matching-list { list-style: none; padding-left: 0; max-height: 300px; overflow-y: auto; margin-top: 10px;  }
+.matching-list li:not(:last-child) {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+}
 .matching-list label { cursor: pointer; user-select: none; }
-.input-field { width: 100%; padding: 8px; margin-top: 5px; }
+.input-field { width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 10px; }
 .agree-checkbox { display: block; margin-top: 10px; }
-.modal-footer { display: flex; justify-content: flex-end; margin-top: 24px; gap: 10px; }
+.modal-footer { display: flex; justify-content:space-between; margin-top: 24px; gap: 10px; }
 .modal-footer button:disabled { opacity: 0.5; cursor: not-allowed; }
+.modal-footer .prev-btn {
+  margin-right: auto;
+}
+.modal-footer .next-btn {
+  margin-left: auto;
+}
+.modal-footer .prev-btn,
+.modal-footer .next-btn {
+  font-size: 14px;   /* 글씨 크기 키움 (예: 20px) */
+  padding: 4px 16px;   /* 버튼 크기 키움 (상하 16px, 좌우 32px) */
+  min-width: 10px;     /* 버튼 최소 너비(선택) */
+
+}
+.signature-input {
+  height: 36px;          /* 원하는 높이(px, em 등 단위 가능) */
+  line-height: 48px;     /* 텍스트가 가운데 오도록 */
+  font-size: 1.2em;      /* 글씨도 약간 키우고 싶을 때 */
+  padding: 8px 12px;     /* 위아래, 좌우 여백 */
+}
+
 .qr-page {
   display: flex;
   flex-direction: column;
