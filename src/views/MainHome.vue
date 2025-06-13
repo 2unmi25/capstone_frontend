@@ -9,7 +9,7 @@
 
     <!-- 슬라이더 영역 -->
     <div class="slider-section">
-      <h3>현재 보관중인 습득물 현황</h3>
+      <h3>보관 중인 습득물 현황</h3>
       <div class="slider">
         <button class="arrow left" @click="prev" :disabled="startIndex === 0">&lt;</button>
         <div class="items">
@@ -47,7 +47,7 @@
       <!-- 게시글 리스트 -->
       <div class="info-section">
         <div class="post-list">
-          <h4>최신 분실물 게시글</h4>
+          <h4>최근 게시글</h4>
           <ul>
             <li v-for="post in posts" :key="post.id" class="post-item"
                 @click="$router.push(`/lost-items/${post.id}`)">
