@@ -203,7 +203,7 @@ export default {
 }
 
 .notification-icon {
-  color: rgba(224, 224, 21, 0.953);
+  color: rgb(246, 238, 2);
   font-size: 30px;
   cursor: pointer;
 }
