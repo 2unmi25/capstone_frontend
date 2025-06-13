@@ -17,8 +17,8 @@
             v-for="item in visibleItems"
             :key="item.id"
             class="slide"
-             @click="$router.push(`/found-items/${item.id}`)"
-              style="cursor: pointer;"
+            @click="$router.push(`/found-items/${item.id}`)"
+            style="cursor: pointer;"
           >
             <img
               :src="item.imageUrl || 'https://via.placeholder.com/200x150?text=No+Image'"
@@ -33,8 +33,7 @@
         </div>
         <button class="arrow right" @click="next" :disabled="endIndex >= foundItems.length">&gt;</button>
       </div>
-       
-    
+
       <!-- TO-DO 인디케이터 (선택사항) -->
       <div class="indicators">
         <span
@@ -44,29 +43,30 @@
           @click="goToPage(idx)"
         ></span>
       </div>
+
       <!-- 게시글 리스트 -->
-       <div class="info-section">
-    <div class="post-list">
-      <h4>최신 분실물 게시글</h4>
-      <ul>
-        <li v-for="post in posts" :key="post.id" class="post-item"
-            @click="$router.push(`/lost-items/${post.id}`)">
-          <span class="post-title">{{ post.title }}</span>
-          <span class="post-date">{{ formatDate(post.createdAt) }}</span>
-        </li>
-      </ul>
-    </div>
-    <!-- FAQ 리스트 -->
-    <div class="faq-list">
-      <h4>자주 묻는 질문</h4>
-      <ul>
-        <li v-for="faq in faqs.slice(0,5)" :key="faq.id" class="faq-item"
-            @click="$router.push('/faq')">
-          <span class="faq-question">{{ faq.question }}</span>
-        </li>
-      </ul>
-    </div>
-  </div>
+      <div class="info-section">
+        <div class="post-list">
+          <h4>최신 분실물 게시글</h4>
+          <ul>
+            <li v-for="post in posts" :key="post.id" class="post-item"
+                @click="$router.push(`/lost-items/${post.id}`)">
+              <span class="post-title">{{ post.title }}</span>
+              <span class="post-date">{{ formatDate(post.createdAt) }}</span>
+            </li>
+          </ul>
+        </div>
+        <!-- FAQ 리스트 -->
+        <div class="faq-list">
+          <h4>자주 묻는 질문</h4>
+          <ul>
+            <li v-for="faq in faqs.slice(0,5)" :key="faq.id" class="faq-item"
+                @click="$router.push('/faq')">
+              <span class="faq-question">{{ faq.question }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -82,10 +82,13 @@ export default {
     return {
       mapLoaded: false,
       foundItems: [],
-      currentPage: 0, // 현재 페이지 (0부터 시작)
-      itemsPerPage: 4, // 한 번에 보여줄 이미지 개수
-       posts: [],
+      currentPage: 0,
+      itemsPerPage: 4,
+      posts: [],
       faqs: [],
+      map: null,
+      markers: [],
+      currentOverlay: null,
     };
   },
   computed: {
@@ -106,7 +109,6 @@ export default {
     this.loadFoundItems();
     this.loadPosts();
     this.loadFaqs();
-
   },
   mounted() {
     if (typeof kakao === 'undefined') {
@@ -122,23 +124,16 @@ export default {
     }
   },
   methods: {
-    async loadFoundItems() {
-      try {
-        // 충분히 많은 데이터를 불러오도록 size를 크게 요청
-        const response = await fetchFoundItems(0, 9);
-        this.foundItems = response.content || [];
-      } catch (error) {
-        console.error('습득물 불러오기 실패:', error);
-      }
-    },
     initMap() {
       const container = this.$refs.mapContainer;
       const options = {
-        center: new kakao.maps.LatLng(37.5509, 127.0746), // 세종대학교
+        center: new kakao.maps.LatLng(37.5509, 127.0746),
         level: 2,
       };
-      new kakao.maps.Map(container, options);
+      this.map = new kakao.maps.Map(container, options);
       this.mapLoaded = true;
+
+      this.showMarkers();
     },
     prev() {
       if (this.currentPage > 0) this.currentPage--;
@@ -152,7 +147,7 @@ export default {
     formatDate,
     async loadPosts() {
       try {
-        const response = await fetchPosts({ size: 5 }); // 최신 5개만
+        const response = await fetchPosts({ size: 5 });
         this.posts = response.content || [];
       } catch (e) {
         this.posts = [];
@@ -166,12 +161,77 @@ export default {
         this.faqs = [];
       }
     },
+    showMarkers() {
+        this.markers.forEach(marker => marker.setMap(null));
+        this.markers = [];
 
+        if (this.currentOverlay) {
+          this.currentOverlay.setMap(null);
+          this.currentOverlay = null;
+        }
+
+        this.foundItems.forEach(item => {
+          if (item.latitude && item.longitude) {
+            const position = new kakao.maps.LatLng(item.latitude, item.longitude);
+            const marker = new kakao.maps.Marker({
+              map: this.map,
+              position,
+            });
+
+            kakao.maps.event.addListener(marker, 'click', () => {
+              if (this.currentOverlay) {
+                this.currentOverlay.setMap(null);
+              }
+              this.showOverlay(item, position);
+            });
+
+            this.markers.push(marker);
+          }
+        });
+
+        if (this.markers.length > 0) {
+          this.map.setCenter(this.markers[0].getPosition());
+        }
+      },
+    showOverlay(item, position) {
+        if (this.currentOverlay) {
+          this.currentOverlay.setMap(null);
+        }
+
+        const content = `
+          <div class="custom-overlay">
+            <img src="${item.imageUrl || 'https://via.placeholder.com/100x75?text=No+Image'}" alt="${item.name}" class="overlay-image"/>
+            <div class="info">
+              <p class="item-name">${item.name}</p>
+            </div>
+          </div>
+        `;
+
+        this.currentOverlay = new kakao.maps.CustomOverlay({
+          content,
+          position,
+          yAnchor: 1,
+          zIndex: 3,
+        });
+
+        this.currentOverlay.setMap(this.map);
+      },
+    async loadFoundItems() {
+      try {
+        const response = await fetchFoundItems(0, 9);
+        this.foundItems = response.content || [];
+        if (this.map) {
+          this.showMarkers();
+        }
+      } catch (error) {
+        console.error('습득물 불러오기 실패:', error);
+      }
+    },
   },
 };
 </script>
 
-<style scoped>
+<style>
 .main-home {
   text-align: center;
   display: flex;
@@ -198,7 +258,7 @@ export default {
 
 .slider-section h3 {
   color: #b22222;
-  font-size:30px;
+  font-size: 30px;
 }
 
 .slider {
@@ -236,12 +296,12 @@ export default {
 .arrow {
   background-color: transparent;
   border: none;
-  font-size: 48px;      /* 더 크게 */
-  font-weight: 900;     /* 더 굵게 */
-  line-height: 1;       /* 세로 정렬 조정 */
-  color: #a1203c;       /* 포인트 컬러 (선택) */
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+  color: #a1203c;
   cursor: pointer;
-  padding: 0 24px;      /* 좌우 여백도 넉넉하게 */
+  padding: 0 24px;
   transition: color 0.2s, transform 0.1s;
 }
 
@@ -270,6 +330,7 @@ export default {
 .indicators span.active {
   background: #b22222;
 }
+
 .info-section {
   display: flex;
   justify-content: center;
@@ -337,8 +398,44 @@ export default {
 }
 
 .item-info small {
-  color: #888;   /* 연한 회색 */
+  color: #888;
   font-size: 13px;
 }
 
+.custom-overlay {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 8px;
+  padding: 10px 14px;  /* 패딩 좀 더 키움 */
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  font-size: 16px;      /* 폰트도 키움 */
+  color: #333;
+  max-width: 280px;     /* 최대 너비 넓힘 */
+  white-space: nowrap;
+}
+
+.custom-overlay img.overlay-image {
+  width: 150px;
+  height: 80px;
+  object-fit: cover;
+  margin-right: 22px;
+  flex-shrink: 0;
+}
+
+.custom-overlay .info {
+  display: flex;
+  align-items: center;
+  height: 150px;
+  width: 300px;
+}
+
+.custom-overlay .item-name {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 </style>
