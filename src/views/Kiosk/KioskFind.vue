@@ -12,15 +12,16 @@ import axios from "axios";
 export default {
   data() {
     return {
-      result: null,
       html5QrCode: null,
+      result: null,
+      isProcessing: false // 중복 인식 방지
     };
   },
   mounted() {
     this.startScanner();
   },
   beforeUnmount() {
-    if (this.html5QrCode) {
+    if (this.html5QrCode && this.html5QrCode._isScanning) {
       this.html5QrCode.stop().then(() => this.html5QrCode.clear());
     }
   },
@@ -29,34 +30,34 @@ export default {
       try {
         const devices = await Html5Qrcode.getCameras();
         if (devices && devices.length > 0) {
-          // 외부 웹캠이 있으면 우선 사용, 없으면 첫 번째 카메라 사용
           const webcamDevice =
-              devices.find((device) =>
-                  device.label.toLowerCase().includes("webcam")
+              devices.find((d) =>
+                  d.label.toLowerCase().includes("webcam")
               ) || devices[0];
-
-          console.log("사용할 카메라:", webcamDevice.label);
 
           this.html5QrCode = new Html5Qrcode("reader");
 
           await this.html5QrCode.start(
               webcamDevice.id,
               { fps: 10, qrbox: 250 },
-              (decodedText) => {
-                console.log("QR 인식 결과:", decodedText);
+              async (decodedText) => {
+                if (this.isProcessing) return;
+                this.isProcessing = true;
 
                 let token = decodedText;
                 try {
                   const url = new URL(decodedText);
                   token = url.searchParams.get("token");
                 } catch (e) {
-                  // token 그대로 사용
+                  // URL이 아닌 경우 그냥 token으로 사용
                 }
 
-                this.verifyToken(token);
-                this.html5QrCode.stop();
+                await this.verifyToken(token);
               },
-              () => {}
+              (errorMessage) => {
+                // ✅ 빈 블록 방지 (eslint no-empty)
+                console.warn("QR 인식 실패:", errorMessage);
+              }
           );
         } else {
           this.result = "사용 가능한 카메라가 없습니다.";
@@ -66,22 +67,29 @@ export default {
         this.result = "카메라 시작 중 오류 발생.";
       }
     },
+
     async verifyToken(token) {
       try {
-        const response = await axios.get(
-            "http://localhost:8081/api/qr/verify",
-            {
-              params: { token },
-            }
-        );
-        this.result = "✅ 인증 성공: " + JSON.stringify(response.data);
+        await axios.get("http://localhost:8081/api/qr/verify", {
+          params: { token }
+        });
+
+        if (this.html5QrCode && this.html5QrCode._isScanning) {
+          await this.html5QrCode.stop();
+          await this.html5QrCode.clear();
+        }
+
+        this.$router.push("/kiosk/qr/success");
       } catch (error) {
-        this.result =
-            "❌ 인증 실패: " +
-            (error.response?.data?.message || error.message);
+        if (this.html5QrCode && this.html5QrCode._isScanning) {
+          await this.html5QrCode.stop();
+          await this.html5QrCode.clear();
+        }
+
+        this.$router.push("/kiosk/qr/fail");
       }
-    },
-  },
+    }
+  }
 };
 </script>
 
@@ -97,9 +105,9 @@ export default {
 }
 
 .reader {
-  width: 300px;
-  height: 300px;
-  border: 2px solid #fff;
+  width: 320px;
+  height: 320px;
+  border: 2px solid white;
 }
 
 .result {
