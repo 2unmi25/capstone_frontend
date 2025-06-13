@@ -247,7 +247,7 @@ export default {
   justify-content: center;
   align-items: center;
   margin-top: 30px;
-  margin-bottom: 40px;
+  margin-bottom: 30px;
   position: relative;
   border: 1px solid rgba(171, 171, 171, 0.833);
 }
@@ -260,6 +260,7 @@ export default {
 .slider-section h3 {
   color: #b22222;
   font-size: 28px;
+  margin-bottom: 40px;
 }
 
 .slider {
@@ -315,7 +316,7 @@ export default {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 30px;
+  margin-top: 50px;
   margin-bottom: 20px;
 }
 
@@ -336,7 +337,7 @@ export default {
   display: flex;
   justify-content: center;
   gap: 40px;
-  margin: 90px 0 90px 0;
+  margin: 90px 0 65px 0;
   width: 80vw;
   max-width: 1200px;
 }
