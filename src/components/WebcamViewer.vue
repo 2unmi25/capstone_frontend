@@ -2,13 +2,14 @@
   <div class="container">
     <div class="video-wrapper">
       <video ref="video" autoplay playsinline></video>
+      <div class="countdown" v-if="countdown > 0">{{ countdown }}</div>
       <button class="nav-button left" @click="onPrev">이전</button>
       <button class="nav-button center" @click="captureWithDelay">캡처</button>
       <button class="nav-button right" @click="onNext">다음</button>
     </div>
   </div>
 </template>
-npm
+
 <script>
 import { uploadLostItemImage } from "@/api/apiMethod";
 
@@ -17,6 +18,7 @@ export default {
   data() {
     return {
       capturedBlob: null,
+      countdown: 0,
     };
   },
   mounted() {
@@ -33,7 +35,6 @@ export default {
           return;
         }
 
-        // 외장 웹캠 우선 선택
         let selectedDevice = videoDevices[0];
         if (videoDevices.length > 1) {
           selectedDevice =
@@ -52,20 +53,24 @@ export default {
       }
     },
     async captureWithDelay() {
-      setTimeout(() => {
-        const canvas = document.createElement('canvas');
-        canvas.width = this.$refs.video.videoWidth;
-        canvas.height = this.$refs.video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(this.$refs.video, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob((blob) => {
-          if (!blob) return alert('캡처에 실패했습니다.');
+      this.countdown = 3;
+      const countdownInterval = setInterval(() => {
+        this.countdown--;
+        if (this.countdown === 0) {
+          clearInterval(countdownInterval);
 
-          this.capturedBlob = new File([blob], 'captured.jpg', { type: 'image/jpeg' });
-
-          alert('캡처 완료');
-        }, 'image/jpeg');
-      }, 5000); // 5초 후 캡처
+          const canvas = document.createElement('canvas');
+          canvas.width = this.$refs.video.videoWidth;
+          canvas.height = this.$refs.video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(this.$refs.video, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            if (!blob) return alert('캡처에 실패했습니다.');
+            this.capturedBlob = new File([blob], 'captured.jpg', { type: 'image/jpeg' });
+            alert('캡처 완료');
+          }, 'image/jpeg');
+        }
+      }, 1000);
     },
     async onNext() {
       if (!this.capturedBlob) {
@@ -111,6 +116,17 @@ video {
   border-radius: 10px;
   background-color: black;
   object-fit: cover;
+}
+.countdown {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 100px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 0 20px black;
+  z-index: 10;
 }
 .nav-button {
   position: absolute;
