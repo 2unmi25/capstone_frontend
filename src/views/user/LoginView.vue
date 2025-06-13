@@ -35,10 +35,12 @@ export default {
       email: '',
       password: '',
       rememberMe: false,
+      eventSource: null,
     };
   },
   methods: {
     async login() {
+    
       if (!this.email || !this.password) {
         alert('이메일과 비밀번호를 입력해주세요.');
         return;
@@ -54,6 +56,8 @@ export default {
 
         // Vuex 상태 업데이트
         this.$store.commit('login', data);
+       
+        this.subscribeToNotifications();
 
         // 메인 홈페이지로 이동
         this.$router.push('/');
@@ -61,10 +65,36 @@ export default {
         alert(error.message || '로그인 중 문제가 발생했습니다.');
       }
     },
+    subscribeToNotifications() {
+
+      if (this.eventSource) {
+        this.eventSource.close();
+      }
+
+      this.eventSource = new EventSource('http://localhost:8081/api/notify/subscribe', {
+        withCredentials: true
+      });
+
+     
+      this.eventSource.onmessage = (event) => {
+  const msg = JSON.parse(event.data);
+  if (msg.type === 'notification') {
+    this.$store.commit('notifications/ADD_NOTIFICATION', msg.data);
+  }
+  if (typeof msg.hasUnread !== 'undefined') {
+    this.$store.commit('notifications/SET_HAS_UNREAD', msg.hasUnread);
+  }
+};
+
+      this.eventSource.onerror = (error) => {
+        console.error('SSE 연결 오류:', error);
+        this.eventSource.close();
+      };
+    }
   },
+  
 };
 </script>
-
 
 <style scoped>
 
