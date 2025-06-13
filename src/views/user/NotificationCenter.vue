@@ -18,11 +18,7 @@
         :class="notification.type"
         @click="handleNotificationClick(notification)"
       >
-        <div class="notification-icon">
-          <span v-if="notification.type === 'matching'">🤖</span>
-          <span v-else-if="notification.type === 'keyword'">🔎</span>
-          <span v-else>🔔</span>
-        </div>
+        
         <div class="notification-content">
           <h4>
             {{ notification.message }}
@@ -155,7 +151,7 @@ export default {
 }
 .notification-content h4 {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: 18px;
 }
 .notification-content p {
   margin: 0 0 4px;
@@ -166,12 +162,7 @@ export default {
   font-size: 12px;
   color: #999;
 }
-.AI_MATCH {
-  border-left: 4px solid #4CAF50;
-}
-.keyword {
-  border-left: 4px solid #2196F3;
-}
+
 .unread-dot {
   width: 10px;
   height: 10px;
