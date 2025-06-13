@@ -246,7 +246,8 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 80px;
+  margin-top: 30px;
+  margin-bottom: 40px;
   position: relative;
   border: 1px solid rgba(171, 171, 171, 0.833);
 }
@@ -258,7 +259,7 @@ export default {
 
 .slider-section h3 {
   color: #b22222;
-  font-size: 30px;
+  font-size: 28px;
 }
 
 .slider {
@@ -335,7 +336,7 @@ export default {
   display: flex;
   justify-content: center;
   gap: 40px;
-  margin: 120px 0 280px 0;
+  margin: 90px 0 90px 0;
   width: 80vw;
   max-width: 1200px;
 }
@@ -352,7 +353,7 @@ export default {
 .post-list h4, .faq-list h4 {
   margin-bottom: 16px;
   color: #a1203c;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .post-item, .faq-item {
