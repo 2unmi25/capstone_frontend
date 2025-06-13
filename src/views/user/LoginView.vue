@@ -25,9 +25,8 @@
   </div>
 </template>
 
-
 <script>
-import { loginUser } from '@/api/apiMethod';
+import { loginUser, fetchHasNotifications } from '@/api/apiMethod';
 
 export default {
   data() {
@@ -40,7 +39,6 @@ export default {
   },
   methods: {
     async login() {
-    
       if (!this.email || !this.password) {
         alert('이메일과 비밀번호를 입력해주세요.');
         return;
@@ -56,7 +54,15 @@ export default {
 
         // Vuex 상태 업데이트
         this.$store.commit('login', data);
-       
+
+        // 알림 여부 API 호출 및 Vuex 반영
+        try {
+          const hasUnread = await fetchHasNotifications();
+          this.$store.commit('notifications/SET_HAS_UNREAD', hasUnread);
+        } catch (err) {
+          console.error('알림 여부 확인 실패:', err);
+        }
+
         this.subscribeToNotifications();
 
         // 메인 홈페이지로 이동
@@ -66,7 +72,6 @@ export default {
       }
     },
     subscribeToNotifications() {
-
       if (this.eventSource) {
         this.eventSource.close();
       }
@@ -75,35 +80,29 @@ export default {
         withCredentials: true
       });
 
-     
       this.eventSource.onmessage = (event) => {
-  const msg = JSON.parse(event.data);
-  if (msg.type === 'notification') {
-    this.$store.commit('notifications/ADD_NOTIFICATION', msg.data);
-  }
-  if (typeof msg.hasUnread !== 'undefined') {
-    this.$store.commit('notifications/SET_HAS_UNREAD', msg.hasUnread);
-  }
-};
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'notification') {
+          this.$store.commit('notifications/ADD_NOTIFICATION', msg.data);
+        }
+        // 이제 hasUnread는 SSE에서 처리하지 않음
+      };
 
       this.eventSource.onerror = (error) => {
         console.error('SSE 연결 오류:', error);
         this.eventSource.close();
       };
     }
-  },
-  
+  }
 };
 </script>
 
 <style scoped>
-
-/* 로그인 박스 */
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 690px; /* 헤더와 푸터 높이를 제외한 영역 */
+  height: 690px;
   background-color: #f5f5f5;
 }
 
@@ -116,32 +115,28 @@ export default {
   width: 350px;
 }
 
-/* 제목 */
 .login-box h2 {
   margin-bottom: 20px;
 }
 
-/* 입력 필드 */
 .input-field {
-  width: calc(100% - 20px); /* 양쪽 여백을 고려한 너비 */
+  width: calc(100% - 20px);
   padding: 10px;
   margin-bottom: 15px;
   border: 1px solid #ccc;
   border-radius: 4px;
 }
 
-/* 체크박스 컨테이너 */
 .checkbox-container {
   display: flex;
   align-items: center;
   margin-bottom: 15px;
 }
 
-/* 체크박스 컨테이너 글씨 */
 .checkbox-container label{
     font-size:14px
 }
-/* 로그인 버튼 */
+
 .login-button {
   width: calc(100% - 20px);
   padding: 10px;
@@ -150,5 +145,4 @@ export default {
   border: none;
   border-radius: 4px;
 }
-
 </style>

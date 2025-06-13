@@ -476,3 +476,17 @@ export const createQrCode = async ({ itemId, lockerId }) => {
   if (!response.ok) throw new Error('QR코드 생성 실패');
   return await response.blob(); // QR 이미지는 blob으로 받는다고 가정
 };
+
+//알림림
+export async function fetchHasNotifications() {
+  const response = await fetch('http://localhost:8081/api/notify/has-notifications', {
+    method: 'GET',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  });
+  if (!response.ok) throw new Error('알림 상태를 불러오지 못했습니다.');
+  const data = await response.json();
+  return data.hasNotifications; // 서버에서 { hasNotifications: true/false } 형태로 응답한다고 가정
+}
