@@ -1,90 +1,109 @@
 <template>
-    <div class="kiosk-main">
-      <!-- 우측 상단 QR코드 -->
-      <div class="qr-top-right">
-        <img :src="qrImageUrl" alt="웹사이트 QR코드" class="qr-img" />
-        <div class="qr-label">웹사이트 접속</div>
-      </div>
-      <!-- 중앙 버튼 영역 -->
-      <div class="center-buttons">
-        <button class="main-btn find-btn" @click="goToFind">분실물 찾기</button>
-        <button class="main-btn put-btn" @click="goToPut">분실물 넣기</button>
-      </div>
-    </div>
-  </template>
-  
-  <script>
-  export default {
-    name: "KioskHome",
-    data() {
-      return {
-        // QR코드 이미지 URL (아래는 예시, 실제로는 동적으로 생성하거나 서버에서 받아올 수 있음)
-        qrImageUrl: "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://your-website-url.com"
-      };
-    },
-    methods: {
-      goToFind() {
-        // 분실물 찾기 페이지로 이동 (라우터 사용 예시)
-        this.$router.push("/kiosk/find");
-      },
-      goToPut() {
-        // 분실물 넣기 페이지로 이동
-        this.$router.push("/kiosk/put");
-      }
+  <div class="scanner-container">
+    <div id="reader" class="reader"></div>
+    <div v-if="result" class="result">{{ result }}</div>
+  </div>
+</template>
+
+<script>
+import { Html5Qrcode } from "html5-qrcode";
+import axios from "axios";
+
+export default {
+  data() {
+    return {
+      result: null,
+      html5QrCode: null,
+    };
+  },
+  mounted() {
+    this.startScanner();
+  },
+  beforeUnmount() {
+    if (this.html5QrCode) {
+      this.html5QrCode.stop().then(() => this.html5QrCode.clear());
     }
-  };
-  </script>
-  
-  <style scoped>
-  .kiosk-main {
-    width: 100%;
-    height: 100vh;
-    background: #ffffff;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .center-buttons {
-    display: flex;
-    gap: 60px;
-  }
-  .main-btn {
-    font-size: 4.2rem;
-    height: 330px;
-    padding: 60px 100px;
-    border: none;
-    border-radius: 24px;
-    cursor: pointer;
-    font-weight: bold;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-    transition: background 0.2s;
-  }
-  .find-btn {
-    background: #4caf50;
-    color: white;
-  }
-  .put-btn {
-    background: #2196f3;
-    color: white;
-  }
-  .qr-top-right {
-    position: absolute;
-    top: 40px;
-    right: 40px;
-    text-align: center;
-  }
-  .qr-img {
-    width: 120px;
-    height: 120px;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  }
-  .qr-label {
-    margin-top: 8px;
-    font-size: 1rem;
-    color: #333;
-  }
-  </style>
-  
+  },
+  methods: {
+    async startScanner() {
+      try {
+        const devices = await Html5Qrcode.getCameras();
+        if (devices && devices.length > 0) {
+          // 외부 웹캠이 있으면 우선 사용, 없으면 첫 번째 카메라 사용
+          const webcamDevice =
+              devices.find((device) =>
+                  device.label.toLowerCase().includes("webcam")
+              ) || devices[0];
+
+          console.log("사용할 카메라:", webcamDevice.label);
+
+          this.html5QrCode = new Html5Qrcode("reader");
+
+          await this.html5QrCode.start(
+              webcamDevice.id,
+              { fps: 10, qrbox: 250 },
+              (decodedText) => {
+                console.log("QR 인식 결과:", decodedText);
+
+                let token = decodedText;
+                try {
+                  const url = new URL(decodedText);
+                  token = url.searchParams.get("token");
+                } catch (e) {
+                  // token 그대로 사용
+                }
+
+                this.verifyToken(token);
+                this.html5QrCode.stop();
+              },
+              () => {}
+          );
+        } else {
+          this.result = "사용 가능한 카메라가 없습니다.";
+        }
+      } catch (err) {
+        console.error("카메라 시작 오류:", err);
+        this.result = "카메라 시작 중 오류 발생.";
+      }
+    },
+    async verifyToken(token) {
+      try {
+        const response = await axios.get(
+            "http://localhost:8081/api/qr/verify",
+            {
+              params: { token },
+            }
+        );
+        this.result = "✅ 인증 성공: " + JSON.stringify(response.data);
+      } catch (error) {
+        this.result =
+            "❌ 인증 실패: " +
+            (error.response?.data?.message || error.message);
+      }
+    },
+  },
+};
+</script>
+
+<style scoped>
+.scanner-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #000;
+  color: #fff;
+}
+
+.reader {
+  width: 300px;
+  height: 300px;
+  border: 2px solid #fff;
+}
+
+.result {
+  margin-top: 20px;
+  font-size: 18px;
+}
+</style>
