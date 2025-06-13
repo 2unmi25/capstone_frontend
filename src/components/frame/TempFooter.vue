@@ -3,24 +3,23 @@
     <div class="footer-section">
       <!-- 홈페이지 이름 -->
       <div class="footer-column">
-        <h4>홈페이지 이름</h4>
-        finder
+        <h4>(주)Finder</h4>
         김민지 심은미 김승현 전인수<br />
-        서울특별시 광진구
+        서울특별시 광진구 능동로 209
       </div>
       <!-- 고객센터 -->
       <div class="footer-column">
         <h4>365 고객센터</h4>
         FAQ<br />
         1:1 문의<br />
-        email: zunni25@naver.com
+        email: 2unmi25@naver.com
       </div>
       <!-- 프로젝트 정보 -->
       <div class="footer-column">
         <h4>프로젝트 정보</h4>
         본 홈페이지는<br />
-        Capstone 디자인 이벤트반<br />
-        팀 프로젝트입니다.
+        Capstone 디자인 01 분반<br />
+        11조의 결과물입니다.
       </div>
     </div>
   </footer>
