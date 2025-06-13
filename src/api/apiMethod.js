@@ -65,6 +65,7 @@ export const logout = async () => {
   }
 };
 
+
 //회원 탈퇴
 export const deleteUser = async (userId) => {
   const response = await fetch(`http://localhost:8081/api/v1/users/${userId}`, {
@@ -227,8 +228,8 @@ export const fetchMyComments = async (page = 0, size = 10) => {
 
 
 //내 분실물
-export const fetchMyLostItems = async () => {
-  const response = await fetch(`http://localhost:8081/api/v1/users/items`, {
+export const fetchMyLostItems = async (page = 0, size = 20) => {
+  const response = await fetch(`http://localhost:8081/api/v1/users/items?page=${page}&size=${size}`, {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('내 분실물 목록을 불러오지 못했습니다.');

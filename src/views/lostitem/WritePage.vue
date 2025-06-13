@@ -69,20 +69,38 @@ export default {
       postContent: "",
       isModalOpen: false,
       newItem: { image: null, location: "", date: "" },
+      page: 0,
+      size: 20, // 한 페이지에 불러올 아이템 수
+    hasMore: true, // 더 불러올 데이터가 있는지 여부
+    isLoading: false,
     };
   },
   methods: {
-    async fetchMyLostItems() {
-  try {
-    const rawItems = await fetchMyLostItems();
-    // ✅ content 배열을 꺼내서 사용
-    const items = Array.isArray(rawItems.content) ? rawItems.content : [];
-    this.lostItems = items.filter(item => item && item.id && item.name);
-  } catch (error) {
-    console.error(error.message);
-    alert("데이터를 불러오는 중 문제가 발생했습니다.");
-  }
-},
+    handleScroll() {
+    const scrollPosition = window.innerHeight + window.scrollY;
+    const bottomPosition = document.documentElement.offsetHeight - 100; // 100px 여유
+    if (scrollPosition >= bottomPosition) {
+      this.fetchMyLostItems();
+    }
+  },
+      async fetchMyLostItems() {
+    if (this.isLoading || !this.hasMore) return;
+    this.isLoading = true;
+    try {
+      const rawItems = await fetchMyLostItems(this.page, this.size);
+      const items = Array.isArray(rawItems.content) ? rawItems.content : [];
+      if (items.length < this.size) {
+        this.hasMore = false;
+      }
+      this.lostItems = [...this.lostItems, ...items];
+      this.page += 1;
+    } catch (error) {
+      alert("데이터를 불러오는 중 문제가 발생했습니다.");
+    } finally {
+      this.isLoading = false;
+    }
+  },
+
 
     selectItem(item) {
       this.selectedItem = item;
@@ -140,7 +158,9 @@ export default {
   },
   mounted() {
     this.fetchMyLostItems();
+     window.addEventListener('scroll', this.handleScroll);
   },
+
 };
 </script>
 
