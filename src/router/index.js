@@ -18,6 +18,8 @@ import KioskHome from '@/views/Kiosk/KioskHome.vue';
 import KioskFind from '@/views/Kiosk/KioskFind.vue';
 import KioskPut from '@/views/Kiosk/KioskPut.vue';
 import InfoPut from '@/views/Kiosk/InfoPut.vue';
+import LocationPut from '@/views/Kiosk/LocationPut.vue';
+import KioskSuccess from '@/views/Kiosk/KioskSuccess.vue';
 import QrSuccess from '@/views/Kiosk/QrSuccess.vue';
 import QrFail from '@/views/Kiosk/QrFail.vue';
 
@@ -41,6 +43,8 @@ const routes = [
   {path: '/kiosk/find', component: KioskFind},
   {path: '/kiosk/put', component: KioskPut},
   {path: '/kiosk/InfoPut', name: 'InfoPut', component: InfoPut },
+  {path: '/kiosk/LocationPut', name: 'LocationPut', component: LocationPut },
+  {path: '/kiosk/success', name: 'KioskSuccess', component: KioskSuccess },
   { path: '/kiosk/qr/success', name: 'QrSuccess', component: QrSuccess },
   { path: '/kiosk/qr/fail', name: 'QrFail', component: QrFail },
 ];

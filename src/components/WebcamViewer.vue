@@ -133,7 +133,6 @@ video {
   bottom: 20px;
   padding: 10px 20px;
   font-size: 16px;
-  background-color: rgba(255, 255, 255, 0.85);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -144,12 +143,16 @@ video {
 }
 .nav-button.left {
   left: 20px;
+  background-color: rgba(255, 255, 255, 0.85);
 }
 .nav-button.center {
   left: 50%;
   transform: translateX(-50%);
+  background-color: rgba(255, 255, 255, 0.85);
 }
 .nav-button.right {
   right: 20px;
+  background-color: #a1203c;
+  color: white;
 }
 </style>

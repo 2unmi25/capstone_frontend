@@ -1,24 +1,29 @@
 <template>
-  <div class="info-container">
-    <h2 class="title">AI 분석 결과</h2>
+  <div class="info-wrapper">
+    <div class="info-container">
+      <h2 class="title">습득물 정보</h2>
 
-    <div class="form-fields">
-      <div class="form-group">
-        <label>물품명</label>
-        <input type="text" :value="name" disabled />
+      <div class="form-fields">
+        <div class="form-group">
+          <label>물품명</label>
+          <input type="text" :value="name" />
+        </div>
+
+        <div class="form-group">
+          <label>카테고리</label>
+          <input type="text" :value="category" />
+        </div>
+
+        <div class="form-group">
+          <label>설명</label>
+          <textarea :value="description" rows="3" ></textarea>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label>카테고리</label>
-        <input type="text" :value="category" disabled />
+      <div class="button-group">
+        <button class="nav-button" @click="$router.push('/kiosk/put')">이전</button>
+        <button class="btn-confirm" @click="$router.push('/kiosk/LocationPut')">다음</button>
       </div>
-
-      <div class="form-group">
-        <label>설명</label>
-        <textarea :value="description" rows="3" disabled></textarea>
-      </div>
-
-      <button class="btn-confirm" @click="$router.push('/kiosk')">처음으로</button>
     </div>
   </div>
 </template>
@@ -41,16 +46,21 @@ export default {
 </script>
 
 <style scoped>
-.info-container {
-  padding: 32px;
-  max-width: 600px;
-  margin: 0 auto;
+.info-wrapper {
+  background-color: #f0f4f8;
+  padding: 50px;
+  border-radius: 20px;
+  max-width: 700px;
+  margin: 80px auto;
+  position: relative;
 }
 
 .title {
-  font-size: 1.6em;
-  margin-bottom: 24px;
+  font-size: 2em;
+  margin-top: 15px;
+  margin-bottom: 45px;
   font-weight: bold;
+  text-align: center;
 }
 
 .form-fields .form-group {
@@ -60,27 +70,49 @@ export default {
 .form-group label {
   display: block;
   margin-bottom: 12px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 450;
 }
 
 .form-group input,
 .form-group textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid #ddd;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
   font-size: 1em;
-  background: #f8f8f8;
+  background: #ffffff;
+}
+
+.button-group {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 50px;
+}
+
+.nav-button,
+.btn-confirm {
+  padding: 10px 24px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.nav-button {
+  background-color: #d3d3d3;
+  color: #333;
 }
 
 .btn-confirm {
-  background: #b22222;
+  background-color: #a1203c;
   color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 1em;
-  cursor: pointer;
+}
+
+.nav-button:hover,
+.btn-confirm:hover {
+  opacity: 0.85;
 }
 </style>
