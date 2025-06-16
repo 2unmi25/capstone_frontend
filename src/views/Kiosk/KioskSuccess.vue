@@ -1,8 +1,8 @@
 <template>
   <div class="info-wrapper">
     <div class="info-container">
-      습득물 등록이 완료되었습니다.<br>
-      보관함에 습득물을 넣어주세요.
+      <p>습득물 등록이 완료되었습니다.<br></p>
+      <p><strong>1번</strong> 보관함에 넣어주세요.</p>
 
       <div class="button-group">
         <button class="nav-button" @click="$router.push('/kiosk')">처음으로</button>
@@ -16,7 +16,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$router.push('/kiosk');
-    }, 10000); // 10초 후 이동
+    }, 100000); // 100초 후 이동
   }
 }
 </script>
@@ -28,7 +28,7 @@ export default {
   border-radius: 20px;
   max-width: 700px;
   margin: 80px auto;
-  height: calc(100vh - 400px);
+  height: calc(100vh - 500px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -39,6 +39,11 @@ export default {
 
 .info-container {
   width: 100%;
+}
+
+.info-container p {
+  font-size: 20px;
+  margin: 10px 0;
 }
 
 .button-group {

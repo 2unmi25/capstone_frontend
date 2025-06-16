@@ -22,7 +22,7 @@
 
       <div class="button-group">
         <button class="nav-button" @click="$router.push('/kiosk/put')">이전</button>
-        <button class="btn-confirm" @click="$router.push('/kiosk/LocationPut')">다음</button>
+        <button class="btn-confirm" @click="goToLocationPage">다음</button>
       </div>
     </div>
   </div>
@@ -42,6 +42,18 @@ export default {
       return this.$route.query.category || '없음';
     },
   },
+  methods: {
+    goToLocationPage() {
+      this.$router.push({
+        path: '/kiosk/LocationPut',
+        query: {
+          name: this.name,
+          description: this.description,
+          category: this.category
+        }
+      });
+    }
+  }
 };
 </script>
 

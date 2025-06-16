@@ -40,10 +40,11 @@ export default {
   },
   methods: {
     getCurrentDatetime() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now - offset).toISOString().slice(0, 10);
-    },
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+        const localISOTime = new Date(now - offset).toISOString();
+        return localISOTime.slice(0, 16);
+      },
     loadKakaoMap() {
       const script = document.createElement('script');
       script.onload = () => {
