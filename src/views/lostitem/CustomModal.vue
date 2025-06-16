@@ -33,9 +33,9 @@
           <div class="form-group">
             <label>카테고리</label>
             <select v-model.number="form.categoryId">
-              <option value="1">지갑</option>
-              <option value="2">전자기기</option>
-              <option value="3">신분증</option>
+              <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+                {{ cat.name }}
+              </option>
             </select>
           </div>
           <div class="form-group">
@@ -105,11 +105,13 @@ export default {
         time: "",
         placeIds: []
       },
-      places: []
+      places: [],
+      categories: [],
     };
   },
   created() {
     this.fetchPlaces();
+    this.fetchCategories();
   },
   methods: {
     mapCategoryToId(categoryName) {
@@ -173,6 +175,15 @@ export default {
         this.places = await response.json();
       } catch (error) {
         alert(error.message);
+      }
+    },
+    async fetchCategories() {
+      try {
+        const response = await fetch("http://localhost:8081/api/categories");
+        if (!response.ok) throw new Error("카테고리를 불러오지 못했습니다.");
+        this.categories = await response.json();
+      } catch (err) {
+        alert("카테고리 로드 실패: " + err.message);
       }
     },
     closeModal() {
