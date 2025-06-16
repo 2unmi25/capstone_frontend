@@ -16,7 +16,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.$router.push('/kiosk');
-    }, 100000); // 100초 후 이동
+    }, 10000); // 10초 후 이동
   }
 }
 </script>
