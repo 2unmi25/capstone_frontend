@@ -102,8 +102,8 @@ export default {
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.18);
   padding: 0;
-  min-width: 350px;
-  max-width: 400px;
+  min-width: 500px;
+  max-width: 650px;
   position: relative;
   z-index: 1001;
 }
@@ -151,7 +151,7 @@ export default {
 }
 .notification-content h4 {
   margin: 0 0 8px;
-  font-size: 18px;
+  font-size: 16px;
 }
 .notification-content p {
   margin: 0 0 4px;

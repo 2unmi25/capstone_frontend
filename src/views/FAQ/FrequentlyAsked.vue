@@ -7,12 +7,15 @@
       <option value="ETC">기타</option>
     </select>
     <div v-for="(faq, index) in faqs" :key="index" class="faq-item">
-      <div class="faq-question" @click="toggleAnswer(index)" :class="{ active: activeIndex === index }">
-  <span class="faq-q">Q:</span>
-  <span class="faq-question-text">{{ faq.question }}</span>
-  <span class="arrow" :class="{ rotate: activeIndex === index }">▼</span>
-</div>
-
+      <div
+        class="faq-question"
+        @click="toggleAnswer(index)"
+        :class="{ active: activeIndex === index }"
+      >
+        <span class="faq-q">Q:</span>
+        <span class="faq-question-text">{{ faq.question }}</span>
+        <span class="arrow" :class="{ rotate: activeIndex === index }">&#9662;</span>
+      </div>
       <div v-if="activeIndex === index" class="faq-answer">
         <span>A:</span> {{ faq.answer }}
       </div>
@@ -37,24 +40,21 @@ export default {
   },
   methods: {
     async fetchFaqsByType() {
-  try {
-    const rawFaqs = await fetchFaqs(this.selectedType);
-    const faqArray = Array.isArray(rawFaqs.content) ? rawFaqs.content : [];
-    this.faqs = faqArray.filter(faq => faq && faq.question && faq.answer);
-    this.activeIndex = null;
-  } catch (error) {
-    alert(error.message || "FAQ 데이터를 불러오는 중 문제가 발생했습니다.");
-  }
-},
-
+      try {
+        const rawFaqs = await fetchFaqs(this.selectedType);
+        const faqArray = Array.isArray(rawFaqs.content) ? rawFaqs.content : [];
+        this.faqs = faqArray.filter(faq => faq && faq.question && faq.answer);
+        this.activeIndex = null;
+      } catch (error) {
+        alert(error.message || "FAQ 데이터를 불러오는 중 문제가 발생했습니다.");
+      }
+    },
     toggleAnswer(index) {
       this.activeIndex = this.activeIndex === index ? null : index;
     },
   },
 };
-
 </script>
-
 
 <style scoped>
 .faq-container {
@@ -65,48 +65,9 @@ export default {
 
 .faq-title {
   font-weight: bold;
+  color: #a1203c; /* 선호하는 포인트 컬러 적용[1] */
 }
 
-.faq-item {
-  border: 1px solid #ddd;
-  margin-bottom: 10px;
-}
-
-.faq-question {
-  padding: 15px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-.faq-q {
-  margin-right: 16px;
-  flex-shrink: 0;
-  font-weight: bold;
-}
-
-.faq-question-text {
-  flex: 1 1 auto;
-  /* 필요하면 text-align: left; 추가 */
-}
-
-.arrow {
-  margin-left: 16px;
-  transition: transform 0.3s ease;
-  flex-shrink: 0;
-}
-
-.faq-question.active {
-  background-color: #f0f0f0; /* 활성화된 항목 배경색 */
-}
-
-.arrow.rotate {
-  transform: rotate(180deg); /* 화살표 회전 */
-}
-
-.faq-answer {
-  padding: 15px;
-  background-color: #f9f9f9; /* 답변 배경색 */
-}
 .faq-type-select {
   margin-bottom: 20px;
   padding: 8px 12px;
@@ -114,5 +75,64 @@ export default {
   border: 1px solid #ddd;
 }
 
-</style>
+.faq-item {
+  border: 1px solid #ddd;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
 
+.faq-question {
+  padding: 15px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: #fff;
+  transition: background 0.2s;
+}
+
+.faq-q {
+  margin-right: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+  color: #a1203c; /* 포인트 컬러[1] */
+}
+
+.faq-question-text {
+  flex: 1 1 auto;
+  text-align: left;
+  font-size: 1rem;
+}
+
+.arrow {
+  margin-left: 12px;
+  font-size: 1.1rem;
+  color: #a1203c;
+  transition: transform 0.3s cubic-bezier(.4,2,.6,1);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.faq-question.active {
+  background-color: #f0f0f0;
+}
+
+.arrow.rotate {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  padding: 15px 18px;
+  background-color: #f9f9f9;
+  border-top: 1px solid #eee;
+  font-size: 0.98rem;
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+</style>

@@ -198,8 +198,8 @@ export default {
   top: 120%;
   right: 0;
   z-index: 1000;
-  min-width: 350px;
-  max-width: 400px;
+  min-width: 400px;
+  max-width: 450px;
 }
 
 .notification-icon {

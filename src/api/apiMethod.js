@@ -490,3 +490,15 @@ export async function fetchHasNotifications() {
   const data = await response.json();
   return data.hasNotifications; // 서버에서 { hasNotifications: true/false } 형태로 응답한다고 가정
 }
+
+export const addFoundItem = async (formData) => {
+  const res = await fetch('http://localhost:8081/api/items/found/register', {
+    method: 'POST',
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(formData),
+    credentials: 'include',
+  });
+
+  if (!res.ok) throw new Error('습득물 등록에 실패했습니다.');
+  return await res.json();
+};
