@@ -1,117 +1,120 @@
 <template>
-  <div class="scanner-container">
-    <div id="reader" class="reader"></div>
-    <div v-if="result" class="result">{{ result }}</div>
+  <div class="camera-view">
+    <p class="camera-instruction">QR 코드를 인식해주세요</p>
+    <div id="reader"></div>
+
+    <button class="back-button" @click="goBack">이전으로</button>
   </div>
 </template>
 
+
 <script>
 import { Html5Qrcode } from "html5-qrcode";
-import axios from "axios";
 
 export default {
   data() {
     return {
-      html5QrCode: null,
-      result: null,
-      isProcessing: false // 중복 인식 방지
+      html5QrCode: null
     };
   },
   mounted() {
     this.startScanner();
   },
-  beforeUnmount() {
-    if (this.html5QrCode && this.html5QrCode._isScanning) {
-      this.html5QrCode.stop().then(() => this.html5QrCode.clear());
-    }
-  },
   methods: {
     async startScanner() {
-      try {
-        const devices = await Html5Qrcode.getCameras();
-        if (devices && devices.length > 0) {
-          const webcamDevice =
-              devices.find((d) =>
-                  d.label.toLowerCase().includes("webcam")
-              ) || devices[0];
-
-          this.html5QrCode = new Html5Qrcode("reader");
-
-          await this.html5QrCode.start(
-              webcamDevice.id,
-              { fps: 10, qrbox: 250 },
-              async (decodedText) => {
-                if (this.isProcessing) return;
-                this.isProcessing = true;
-
-                let token = decodedText;
-                try {
-                  const url = new URL(decodedText);
-                  token = url.searchParams.get("token");
-                } catch (e) {
-                  // URL이 아닌 경우 그냥 token으로 사용
-                }
-
-                await this.verifyToken(token);
-              },
-              (errorMessage) => {
-                // ✅ 빈 블록 방지 (eslint no-empty)
-                console.warn("QR 인식 실패:", errorMessage);
-              }
-          );
-        } else {
-          this.result = "사용 가능한 카메라가 없습니다.";
-        }
-      } catch (err) {
-        console.error("카메라 시작 오류:", err);
-        this.result = "카메라 시작 중 오류 발생.";
+      const devices = await Html5Qrcode.getCameras();
+      if (!devices.length) {
+        alert("카메라를 찾을 수 없습니다.");
+        return;
       }
+
+      const webcam = devices[0];
+      this.html5QrCode = new Html5Qrcode("reader");
+
+      await this.html5QrCode.start(
+          webcam.id,
+          {
+            fps: 10,
+            qrbox: { width: 640, height: 640 } // ✅ 크기 확대
+          },
+          async (decodedText) => {
+            console.log("QR 인식됨:", decodedText);
+            await this.html5QrCode.stop();
+            this.$router.push("/kiosk/qr/success");
+          },
+          (err) => {
+            console.warn("인식 실패:", err);
+          }
+      );
     },
-
-    async verifyToken(token) {
-      try {
-        await axios.get("http://localhost:8081/api/qr/verify", {
-          params: { token }
-        });
-
-        if (this.html5QrCode && this.html5QrCode._isScanning) {
-          await this.html5QrCode.stop();
-          await this.html5QrCode.clear();
-        }
-
-        this.$router.push("/kiosk/qr/success");
-      } catch (error) {
-        if (this.html5QrCode && this.html5QrCode._isScanning) {
-          await this.html5QrCode.stop();
-          await this.html5QrCode.clear();
-        }
-
-        this.$router.push("/kiosk/qr/fail");
+    async goBack() {
+      if (this.html5QrCode && this.html5QrCode._isScanning) {
+        await this.html5QrCode.stop();
       }
+      this.$router.back(); // 또는 this.$router.push('/')
     }
   }
 };
 </script>
 
+
 <style scoped>
-.scanner-container {
+.camera-view {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: black;
+  color: white;
   height: 100vh;
-  background: #000;
-  color: #fff;
 }
 
-.reader {
-  width: 320px;
-  height: 320px;
-  border: 2px solid white;
+.camera-instruction {
+  font-size: 22px;
+  margin-bottom: 16px;
 }
 
-.result {
-  margin-top: 20px;
-  font-size: 18px;
+#reader {
+  width: 640px;
+  height: 640px;
+  margin-bottom: 20px;
 }
+
+#reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border: 4px solid #00ff00;
+  border-radius: 12px;
+  background-color: black;
+}
+
+/* 이전 버튼 */
+.back-button {
+  padding: 10px 24px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  background: #444;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.back-button {
+  padding: 10px 24px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  background: #444;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  /* ✅ 아래 여백 줄이기 / 위로 올리기 */
+  margin-bottom: 40px;
+}
+
+
 </style>
+
+
